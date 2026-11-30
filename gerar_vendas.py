@@ -541,6 +541,29 @@ def periodo(dias, ontem, status_camp, segmentos, inicio=None):
     }
 
 
+def cruzar_anuncios(res, anuncios):
+    """Junta as vendas da plataforma por anuncio (sck da venda) com o investimento e as compras do pixel do mesmo
+    anuncio no periodo. Casa pelo ID do anuncio; venda antiga sem ID casa pelo nome. Anuncio que vendeu mas nao gastou
+    no periodo (clique de dias antes) fica com investimento 0. Debora, 30/11/2026: o pixel nao registrava as vendas do
+    Cabelo de Princesa e o Carlos pediu pra ver de qual anuncio veio cada venda."""
+    por_id = {a["id"]: a for a in anuncios}
+    por_nome = {}
+    for a in anuncios:
+        por_nome.setdefault(a["nome"].strip(), a)
+    # Sem ID e sem anuncio com o mesmo nome no periodo nao e anuncio (ex.: "link_in_bio", "w15" de link organico):
+    # sai da lista e entra em "Sem anuncio identificado" no template.
+    res["anuncios"] = [v for v in res.get("anuncios", []) if v.get("id") or v["nome"] in por_nome]
+    for v in res["anuncios"]:
+        meta = por_id.get(v.get("id")) or (None if v.get("id") else por_nome.get(v["nome"]))
+        v["gasto"] = round(meta["gasto"], 2) if meta else 0.0
+        v["compras_pixel"] = meta["compras"] if meta else 0.0
+        v["campanha"] = v.get("campanha") or (meta["campanha"] if meta else "")
+        v["conjunto"] = meta.get("conjunto", "") if meta else ""
+        v["instagram"] = meta.get("instagram", "") if meta else ""
+    conferir(sum(v["vendas"] for v in res.get("anuncios", [])) <= res["vendas"],
+             "vendas por anuncio passam do total da plataforma")
+
+
 def bloco_hotmart(slug, periodos, fuso):
     """Vendas reais da plataforma de pagamento (Hotmart ou Kiwify) em cada periodo, pra comparar com as compras do
     pixel das campanhas do dashboard. A plataforma conta vendas de qualquer origem (anuncio, organico, link direto)."""
@@ -585,6 +608,10 @@ def bloco_hotmart(slug, periodos, fuso):
         for nome, ids in abas.items():
             if p.get("paginas") and nome in p["paginas"]:
                 p["paginas"][nome]["hotmart"] = mod.resumo([l for l in linhas if l.get("produto") in ids], ini, fim_p)
+        cruzar_anuncios(p["hotmart"], p["anuncios"])
+        for pg in (p.get("paginas") or {}).values():
+            if pg.get("hotmart"):
+                cruzar_anuncios(pg["hotmart"], p["anuncios"])
     # Dia a dia da plataforma (vendas e faturamento), pra juntar na serie diaria da Meta.
     CFG["_plataforma_dia"] = {}
     for l in linhas:

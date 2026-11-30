@@ -712,6 +712,26 @@ function secaoAcumulado(){
   </section>`;
 }
 
+// Vendas da plataforma por anúncio (pelo ID do anúncio que a página repassa ao checkout), cruzadas com o
+// investimento e as compras do pixel do mesmo anúncio no período.
+function hotmartAnuncios(h){
+  const L = h.anuncios || [];
+  if (!L.length) return "";
+  const F = esc((D.hotmart && D.hotmart.fonte) || "Hotmart");
+  const comAd = L.reduce((s, x) => s + x.vendas, 0), semAd = h.vendas - comAd;
+  return `<div class="sec-head" style="margin:24px 0 12px"><div><h2 style="font-size:16px">Vendas na ${F} por anúncio</h2>
+      <p class="sub">Cada venda traz o ID do anúncio de onde a compradora veio. Aqui ela é cruzada com o investimento e as compras do pixel daquele anúncio no período.</p></div></div>
+    <div class="card tbl-wrap"><table><thead><tr><th>Anúncio</th><th>Investimento</th><th>Vendas ${F}</th><th>Faturamento ${F}</th>
+      <th>Custo por venda real</th><th>ROAS real</th><th>Compras no pixel</th></tr></thead>
+    <tbody>${L.map(x => `<tr><td>${x.instagram ? `<a href="${esc(x.instagram)}" target="_blank" rel="noopener">${esc(x.nome)}</a>` : esc(x.nome)}
+        ${x.campanha || x.conjunto ? `<div class="sub" style="font-size:11px;margin-top:2px">${esc(x.campanha)}${x.conjunto ? ` · ${esc(x.conjunto)}` : ""}</div>` : ""}</td>
+      <td>${x.gasto ? fmtMoeda(x.gasto) : "-"}</td><td>${fmtInt(x.vendas)}</td><td>${fmtMoeda(x.faturamento)}</td>
+      <td>${x.gasto ? moedaOu(div(x.gasto, x.vendas)) : "-"}</td><td>${x.gasto ? fmtRoas(div(x.faturamento, x.gasto)) : "-"}</td>
+      <td>${fmtInt(x.compras_pixel)}</td></tr>`).join("")}
+    ${semAd > 0 ? `<tr><td>Sem anúncio identificado<div class="sub" style="font-size:11px;margin-top:2px">a venda chegou sem o ID do anúncio: orgânico, link da bio, checkout direto ou página que não repassa o anúncio</div></td>
+      <td>-</td><td>${fmtInt(semAd)}</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>` : ""}</tbody></table></div>`;
+}
+
 // Vendas reais na Hotmart x compras que o pixel registrou, no período escolhido.
 function hotmartSecao(h, a){
   const F = esc((D.hotmart && D.hotmart.fonte) || "Hotmart");
@@ -736,6 +756,7 @@ function hotmartSecao(h, a){
       <div class="card tbl-wrap"><table><thead><tr><th>Produto</th><th>Vendas</th><th>Faturamento</th><th>% do faturamento</th></tr></thead>
       <tbody>${h.produtos.filter(x => x.vendas).map(x => `<tr><td>${esc(x.nome)}</td><td>${fmtInt(x.vendas)}</td><td>${fmtMoeda(x.faturamento)}</td>
         <td>${pctOu(div(x.faturamento*100, h.faturamento))}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${hotmartAnuncios(h)}
     ${h.origens.length ? `<div class="sec-head" style="margin:24px 0 12px"><div><h2 style="font-size:16px">Vendas por origem</h2>
       <p class="sub">UTMs que a página repassou ao checkout. "Sem origem" é venda que chegou sem UTM.</p></div></div>
       <div class="card origens">${h.origens.map(o => `<div class="origem"><div class="nm">${esc(o.nome)}</div>

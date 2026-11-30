@@ -16,6 +16,7 @@ So numeros agregados saem daqui: nome, e-mail e documento do comprador nunca ent
 import base64
 import datetime as dt
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -94,6 +95,23 @@ def origem(tracking):
     return " · ".join(p for p in partes if p)
 
 
+def anuncio(tracking):
+    """Anuncio da Meta que trouxe a venda, pelo sck. A LP repassa utm_content = {{ad.name}}{{ad.id}} (nome colado no
+    ID) e utm_campaign = {{campaign.name}}. Sem ID no fim, fica so o nome (o dashboard tenta casar pelo nome).
+    None quando a venda nao veio de anuncio (sem sck, link da bio, pagina do produto na Hotmart)."""
+    bruto = tracking.get("source_sck") or tracking.get("source") or ""
+    if "utm_content:" not in bruto:
+        return None
+    utm = dict(p.split(":", 1) for p in bruto.split("|") if ":" in p)
+    conteudo = utm.get("utm_content", "").strip()
+    if not conteudo or "{{" in conteudo:
+        return None
+    m = re.match(r"^(.*?)(\d{15,20})$", conteudo)
+    campanha = utm.get("utm_campaign", "").strip()
+    return {"id": m.group(2) if m else "", "nome": (m.group(1) if m else conteudo).strip(" _-") or conteudo,
+            "campanha": "" if "{{" in campanha else campanha}
+
+
 def ms(data, fuso, fim=False):
     hora = dt.time(23, 59, 59, 999000) if fim else dt.time()
     return int(dt.datetime.combine(data, hora, tzinfo=fuso).timestamp() * 1000)
@@ -137,6 +155,7 @@ def vendas(hm, produtos, inicio, fim, fuso):
                     "moeda": preco.get("currency_code", "BRL"),
                     "valor_original": float(preco.get("value") or 0),
                     "origem": origem(p.get("tracking") or {}),
+                    "anuncio": anuncio(p.get("tracking") or {}),
                 })
     # A mesma transacao nao pode aparecer em dois status; se a API repetir, fica uma so.
     return list({l["transacao"]: l for l in linhas}.values())
@@ -150,9 +169,19 @@ def resumo(linhas, inicio, fim):
     for l in vendidas:
         o = origens.setdefault(l["origem"], {"nome": l["origem"], "vendas": 0})
         o["vendas"] += 1
+    # Vendas por anuncio (pelo ID do sck; sem ID, pelo nome). O gerar_vendas.py cruza com o gasto do anuncio.
+    anuncios = {}
+    for l in vendidas:
+        ad = l.get("anuncio")
+        if not ad:
+            continue
+        a = anuncios.setdefault(ad["id"] or ad["nome"], {**ad, "vendas": 0, "faturamento": 0.0})
+        a["vendas"] += 1
+        a["faturamento"] = round(a["faturamento"] + l["valor"], 2)
     return {
         "vendas": len(vendidas),
         "faturamento": round(sum(l["valor"] for l in vendidas), 2),
         "devolvidas": len(devolvidas),
         "origens": sorted(origens.values(), key=lambda o: -o["vendas"])[:10],
+        "anuncios": sorted(anuncios.values(), key=lambda a: (-a["vendas"], -a["faturamento"])),
     }

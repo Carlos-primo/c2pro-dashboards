@@ -40,6 +40,15 @@
       "resultado": "leads"
     },
     {
+      "nome": "Cabelo de Princesa",
+      "contem": [
+        "CABELO_DE_PRINCESA"
+      ],
+      "hotmart": [
+        "9057824"
+      ]
+    },
+    {
       "nome": "Perpétuo (Mapa do Fio)",
       "contem": [
         "PERPETUO"
@@ -63,6 +72,7 @@
     "produtos": {
       "8879726": "Pacote Vitalício (Black)",
       "8692475": "Teste EletroFísico",
+      "9057824": "Cabelo de Princesa",
       "8427381": "Mapa do Fio",
       "8159638": "Caminhada Juntas (Oferta)",
       "8770795": "Caminhada Juntas",
