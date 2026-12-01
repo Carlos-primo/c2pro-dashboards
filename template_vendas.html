@@ -505,6 +505,7 @@ function desenhar(){
     <span>Atualizado em ${quando}</span>
   </div>
 
+  ${D.resultado_final && (geral || (pg && slugAba(pg).includes(slugAba(D.resultado_final.nome)))) ? secaoResultadoFinal() : ""}
   ${rp ? `<section>
     <div class="sec-head"><div><h2>Resultado do negócio</h2>
       <p class="sub">Tudo que entrou na ${PF} no período, de qualquer origem (anúncio, orgânico, base), contra o investimento em tráfego.</p></div></div>
@@ -681,6 +682,39 @@ function secaoTipos(P0){
           <td>${fmtInt(m.compras)}</td><td>${moedaOu(m.cpa)}</td><td>${fmtMoeda(m.faturamento)}</td>
           <td>${pctOu(div(m.faturamento*100,tf))}</td><td class="${roasCls(m.roas)}">${fmtRoas(m.roas)}</td>${hmCols(x)}</tr>`; }).join("")}</tbody>
     </table></div>
+  </section>`;
+}
+
+// Fechamento de uma ação que já acabou (ex.: Black), com os números do debriefing: vendas reais da plataforma, de
+// qualquer origem, contra o investimento. Valores fixos do config ("resultado_final"); não mudam com o período.
+function secaoResultadoFinal(){
+  const R = D.resultado_final, F = esc(R.fonte || "Hotmart");
+  const invTotal = R.investimento_trafego + (R.investimento_distribuicao || 0);
+  const semAd = R.vendas - R.vendas_anuncio, fatSemAd = R.faturamento - R.faturamento_anuncio;
+  return `<section>
+    <div class="sec-head"><div><h2>Resultado final da ${esc(R.nome)}</h2>
+      <p class="sub">${dataBRano(R.inicio)} a ${dataBRano(R.fim)}, campanha encerrada. Vendas reais na ${F} de ${esc(R.produto)}, de qualquer origem (anúncio, orgânico, base, WhatsApp). Não muda com o período escolhido abaixo.</p></div></div>
+    <div class="tiles">
+      ${tile(`Faturamento total da ${R.nome}`, fmtMoeda(R.faturamento), "", `${fmtInt(R.vendas)} vendas na ${F}`, true)}
+      ${tile("ROAS geral", fmtX(R.faturamento / R.investimento_trafego), "", "faturamento total ÷ investimento em tráfego")}
+      ${tile("Investimento em tráfego", fmtMoeda(R.investimento_trafego), "", `campanha de vendas da ${esc(R.nome)} na Meta`)}
+      ${tile("Custo por venda", moedaOu(div(R.investimento_trafego, R.vendas)), "", `investimento ÷ vendas da ${F}`)}
+      ${tile("Ticket médio", moedaOu(div(R.faturamento, R.vendas)), "", "")}
+      ${R.investimento_distribuicao ? tile("Investimento geral na conta", fmtMoeda(invTotal), "", `${esc(R.nome)} + ${fmtMoeda(R.investimento_distribuicao)} de distribuição no período. ROAS ${fmtX(R.faturamento / invTotal)}`) : ""}
+    </div>
+    <div class="sec-head" style="margin:24px 0 12px"><div><h2 style="font-size:16px">De onde vieram as vendas</h2>
+      <p class="sub">Pela UTM que chegou na ${F} junto com a venda.</p></div></div>
+    <div class="card tbl-wrap"><table><thead><tr><th>Origem</th><th>Vendas</th><th>Faturamento</th><th>% do faturamento</th><th>ROAS</th><th>Custo por venda</th></tr></thead>
+      <tbody>
+        <tr><td><b>Anúncios da ${esc(R.nome)}</b><div class="sub" style="font-size:11px;margin-top:2px">venda com UTM da campanha de vendas</div></td>
+          <td>${fmtInt(R.vendas_anuncio)}</td><td class="hl">${fmtMoeda(R.faturamento_anuncio)}</td><td>${pctOu(div(R.faturamento_anuncio*100, R.faturamento))}</td>
+          <td>${fmtX(R.faturamento_anuncio / R.investimento_trafego)}</td><td>${moedaOu(div(R.investimento_trafego, R.vendas_anuncio))}</td></tr>
+        <tr><td>Sem UTM de anúncio<div class="sub" style="font-size:11px;margin-top:2px">orgânico, base, link direto ou anúncio que perdeu a UTM no caminho</div></td>
+          <td>${fmtInt(semAd)}</td><td>${fmtMoeda(fatSemAd)}</td><td>${pctOu(div(fatSemAd*100, R.faturamento))}</td><td>-</td><td>-</td></tr>
+        <tr><td><b>Total</b></td><td>${fmtInt(R.vendas)}</td><td>${fmtMoeda(R.faturamento)}</td><td>100,00%</td>
+          <td>${fmtX(R.faturamento / R.investimento_trafego)}</td><td>${moedaOu(div(R.investimento_trafego, R.vendas))}</td></tr>
+      </tbody></table></div>
+    ${R.compras_pixel ? `<p class="sub" style="margin-top:12px">Para comparar: o pixel da Meta registrou ${fmtInt(R.compras_pixel)} compras e ${fmtMoeda(R.faturamento_pixel)} na campanha (ROAS ${fmtX(R.faturamento_pixel / R.investimento_trafego)}).${R.nota ? " " + esc(R.nota) : ""}</p>` : ""}
   </section>`;
 }
 

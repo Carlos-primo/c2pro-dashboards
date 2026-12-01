@@ -43,6 +43,14 @@ Dashboard unico da Debora (Vita Hair, 24/11/2026, pedido do Carlos: juntar o de 
                                   inicio ate hoje, de qualquer origem (faturamento total da acao), contra o investimento
                                   das campanhas da acao na Meta no mesmo intervalo. Mais a tabela de tudo que a conta
                                   vendeu na Hotmart no intervalo, produto por produto. Precisa do bloco "hotmart"
+  "resultado_final": {"nome": "Black", "inicio": "AAAA-MM-DD", "fim": "AAAA-MM-DD", "fonte": "Hotmart",
+                      "produto": "...", "vendas": 0, "faturamento": 0.0, "vendas_anuncio": 0,
+                      "faturamento_anuncio": 0.0, "investimento_trafego": 0.0, "investimento_distribuicao": 0.0,
+                      "compras_pixel": 0, "faturamento_pixel": 0.0, "nota": "..."}
+                                  fechamento de uma acao que ja acabou (debriefing), com numeros fixos: vendas reais
+                                  da plataforma x investimento. Aparece no topo da aba Geral e da aba com esse nome.
+                                  Rafaela Evaldt (01/12/2026): Black sem credencial da Hotmart, numeros da planilha
+                                  de vendas do webhook ([EVALDT] - Coleta de Vendas)
   "origem_leads": {"planilha": "<id>", "gid": "0", "resumo": "origem.json"}
                                   aba Origem dos leads (pago x organico pela planilha de UTM), igual a do dashboard
                                   da Black (origem_leads.py); o resumo salvo fica em vendas/<slug>/
@@ -800,6 +808,7 @@ def gerar_cliente(slug):
         "google": google,
         "regua_roas": CFG.get("regua_roas"),
         "faturamento_real": CFG.get("faturamento_real"),
+        "resultado_final": CFG.get("resultado_final"),
         "gerado_em": agora.isoformat(timespec="minutes"),
         "gasto_minimo_criativo": CFG["criativos_gasto_minimo"],
         "periodos": periodos,

@@ -68,7 +68,7 @@ https://carlos-primo.github.io/c2pro-dashboards/vendas/<cliente>/
 | Rocha Mazzo Advogados (Raio-X da MP 1.376) | https://carlos-primo.github.io/c2pro-dashboards/vendas/rocha-mazzo/ |
 | BJJ Protech (tráfego completo: abas por tipo, Google e distribuição; com senha) | https://carlos-primo.github.io/c2pro-dashboards/vendas/bjj-protech/ |
 | Wescley Lima (perpétuo: funil VSL, vendas reais da Kiwify; ontem, 3, 7, 14, 30 dias e este mês) | https://carlos-primo.github.io/c2pro-dashboards/vendas/wescley/ |
-| Rafaela Evaldt: dashboard único desde 25/11/2026, com abas Black e Distribuição; ontem, 3, 7, 30 dias e este mês; faturamento do pixel | https://carlos-primo.github.io/c2pro-dashboards/vendas/rafaela-evaldt/ |
+| Rafaela Evaldt: dashboard único desde 25/11/2026, com abas Black e Distribuição; ontem, 3, 7, 30 dias e este mês; faturamento do pixel. Desde 01/12/2026, quadro fixo "Resultado final da Black" (`resultado_final`: vendas reais da Hotmart pela planilha do webhook, 12 a 30/11) | https://carlos-primo.github.io/c2pro-dashboards/vendas/rafaela-evaldt/ |
 
 - **Resumo:** custo por compra, compras, investimento, faturamento, ROAS e ticket médio
 - **Funil visual:** impressões (CPM) > cliques no link (CTR, CPC) > visitas à página (connect rate, custo por visita) > checkouts (página para checkout, custo por checkout) > compras (checkout para compra, custo por compra), com variação em pontos percentuais e alerta na etapa que mais caiu

@@ -19,5 +19,21 @@
     "3",
     "7",
     "mes"
-  ]
+  ],
+  "resultado_final": {
+    "nome": "Black",
+    "inicio": "2026-11-12",
+    "fim": "2026-11-30",
+    "fonte": "Hotmart",
+    "produto": "Black - Gestão de resíduos",
+    "vendas": 19,
+    "faturamento": 13297.68,
+    "vendas_anuncio": 12,
+    "faturamento_anuncio": 8388.0,
+    "investimento_trafego": 2762.23,
+    "investimento_distribuicao": 1070.01,
+    "compras_pixel": 16,
+    "faturamento_pixel": 10083.09,
+    "nota": "Uma das vendas foi parcelada em recorrência e entra uma vez só, pelo valor total (R$ 715,68)."
+  }
 }
