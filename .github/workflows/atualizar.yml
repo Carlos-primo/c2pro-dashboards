@@ -1,7 +1,11 @@
 # Atualiza os dashboards todo dia de madrugada (Brasilia) e publica no GitHub Pages, em tres grupos
 # separados por 1 hora pra nao dividir o limite de chamadas da Meta (janela movel de 1 hora):
-#   02:00 distribuicao | 03:00 vendas, Black e funis | 04:00 leads, lancamento e Google Ads
-# E a Ingrid (clientes/ingrid-villarraso, periodo "Hoje") de novo as 9h, 12h, 15h, 18h e 21h.
+#   02:17 distribuicao | 03:17 vendas, Black e funis | 04:17 leads, lancamento e Google Ads
+# E a Ingrid (clientes/ingrid-villarraso, periodo "Hoje") de novo as 9h07, 12h07, 15h07, 18h07 e 21h07.
+#
+# Repescagem as 07:41, 10:41 e 13:41: o agendamento do GitHub atrasa horas e as vezes nao dispara
+# (comum no minuto :00, por isso os horarios quebrados). Cada dashboard publica um gerado.txt com a
+# data em que foi gerado; a repescagem refaz so os que ainda nao foram gerados hoje (grupo "atrasados").
 # Nao usa Claude: e so o gerar*.py chamando a API da Meta (e a do Google Ads, no gerar_google.py).
 #
 # Na hora (botao "Run workflow" no GitHub, ou gh workflow run atualizar.yml -f dashboard=...):
@@ -27,10 +31,11 @@ run-name: ${{ inputs.dashboard && format('Atualizar {0}', inputs.dashboard) || '
 
 on:
   schedule:
-    - cron: "0 5 * * *"   # 02:00 em Brasilia: distribuicao
-    - cron: "0 6 * * *"   # 03:00 em Brasilia: vendas e Black
-    - cron: "0 7 * * *"   # 04:00 em Brasilia: leads e lancamento
-    - cron: "0 0,12,15,18,21 * * *"   # 9h, 12h, 15h, 18h e 21h em Brasilia: so a Ingrid (tem o periodo "Hoje")
+    - cron: "17 5 * * *"   # 02:17 em Brasilia: distribuicao
+    - cron: "17 6 * * *"   # 03:17 em Brasilia: vendas e Black
+    - cron: "17 7 * * *"   # 04:17 em Brasilia: leads e lancamento
+    - cron: "7 0,12,15,18,21 * * *"   # 9h07, 12h07, 15h07, 18h07 e 21h07 em Brasilia: so a Ingrid (tem o periodo "Hoje")
+    - cron: "41 10,13,16 * * *"   # 07:41, 10:41 e 13:41 em Brasilia: repescagem dos que nao foram gerados hoje
   workflow_dispatch:
     inputs:
       dashboard:
@@ -40,7 +45,7 @@ on:
       grupo:
         description: "Grupo quando o dashboard fica vazio"
         type: choice
-        options: [todos, distribuicao, vendas, leads, google]
+        options: [todos, atrasados, distribuicao, vendas, leads, google]
         default: todos
 
 permissions:
@@ -60,6 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     # Um gerador com erro nao trava os outros (continue-on-error); o job publicar marca a execucao como falha no fim.
     outputs:
+      vazio: ${{ steps.alvo.outputs.vazio }}
       falhou: ${{ steps.distribuicao.outcome == 'failure' || steps.vendas.outcome == 'failure' || steps.black.outcome == 'failure' || steps.funis.outcome == 'failure' || steps.leads.outcome == 'failure' || steps.lancamento.outcome == 'failure' || steps.google.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@v5
@@ -73,10 +79,11 @@ jobs:
           AGENDA: ${{ github.event.schedule }}
         run: |
           case "$AGENDA" in
-            "0 5 * * *") GRUPO=distribuicao ;;
-            "0 6 * * *") GRUPO=vendas ;;
-            "0 7 * * *") GRUPO=leads ;;
-            "0 0,12,15,18,21 * * *") DASHBOARD=clientes/ingrid-villarraso ;;
+            "17 5 * * *") GRUPO=distribuicao ;;
+            "17 6 * * *") GRUPO=vendas ;;
+            "17 7 * * *") GRUPO=leads ;;
+            "7 0,12,15,18,21 * * *") DASHBOARD=clientes/ingrid-villarraso ;;
+            "41 10,13,16 * * *") GRUPO=atrasados ;;
           esac
           declare -A tipo=([distribuicao]= [vendas]= [black]= [funis]= [leads]= [lancamento]= [google]=)
           if [ -n "$DASHBOARD" ]; then
@@ -92,10 +99,29 @@ jobs:
               distribuicao) tipo[distribuicao]=todos ;;
               vendas) tipo[vendas]=todos; tipo[black]=todos; tipo[funis]=todos ;;
               leads) tipo[leads]=todos; tipo[lancamento]=todos; tipo[google]=todos ;;
+              atrasados)
+                # Le o gerado.txt publicado de cada dashboard; sem ele ou com data velha, entra na lista.
+                hoje=$(TZ=America/Sao_Paulo date +%F)
+                for cfg in clientes/*/config.json vendas/*/config.json black/*/config.json funis/*/config.json leads/*/config.json lancamento/*/config.json google/*/config.json; do
+                  dir=$(dirname "$cfg"); slug=$(basename "$dir"); pasta=$(dirname "$dir")
+                  if [ "$pasta" = clientes ]; then destino="$slug"; pasta=distribuicao; else destino="$pasta/$slug"; fi
+                  gerado=$(curl -sfL --retry 3 --retry-delay 3 "https://carlos-primo.github.io/c2pro-dashboards/$destino/gerado.txt?t=$(date +%s)" | tr -d '[:space:]' || true)
+                  if [ "$gerado" != "$hoje" ]; then
+                    echo "atrasado: $destino (ultimo: ${gerado:-sem registro})"
+                    tipo[$pasta]="${tipo[$pasta]:+${tipo[$pasta]} }$slug"
+                  fi
+                done ;;
               *) for t in "${!tipo[@]}"; do tipo[$t]=todos; done ;;
             esac
           fi
-          for t in "${!tipo[@]}"; do echo "$t=${tipo[$t]}" >> "$GITHUB_OUTPUT"; echo "$t: ${tipo[$t]:-(nao roda)}"; done
+          vazio=1
+          for t in "${!tipo[@]}"; do
+            echo "$t=${tipo[$t]}" >> "$GITHUB_OUTPUT"; echo "$t: ${tipo[$t]:-(nao roda)}"
+            if [ -n "${tipo[$t]}" ]; then vazio=0; fi
+          done
+          # Nada a gerar (repescagem sem atrasados): nao republica o site.
+          if [ $vazio = 1 ]; then echo "Nada a gerar: todos os dashboards ja foram gerados hoje."; fi
+          echo "vazio=$vazio" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v6
         with:
@@ -116,7 +142,7 @@ jobs:
           GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
           GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
           ALVO: ${{ steps.alvo.outputs.distribuicao }}
-        run: if [ "$ALVO" = todos ]; then python gerar.py; else python gerar.py "$ALVO"; fi
+        run: if [ "$ALVO" = todos ]; then python gerar.py; else python gerar.py $ALVO; fi  # ALVO pode ser uma lista de slugs
 
       - name: Gerar dashboards de vendas
         id: vendas
@@ -139,7 +165,7 @@ jobs:
           GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
           GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
           ALVO: ${{ steps.alvo.outputs.vendas }}
-        run: if [ "$ALVO" = todos ]; then python gerar_vendas.py; else python gerar_vendas.py "$ALVO"; fi
+        run: if [ "$ALVO" = todos ]; then python gerar_vendas.py; else python gerar_vendas.py $ALVO; fi  # ALVO pode ser uma lista de slugs
 
       - name: Gerar dashboards da Black
         id: black
@@ -154,7 +180,7 @@ jobs:
           GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
           GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
           ALVO: ${{ steps.alvo.outputs.black }}
-        run: if [ "$ALVO" = todos ]; then python gerar_black.py; else python gerar_black.py "$ALVO"; fi
+        run: if [ "$ALVO" = todos ]; then python gerar_black.py; else python gerar_black.py $ALVO; fi  # ALVO pode ser uma lista de slugs
 
       - name: Gerar dashboards por funil
         id: funis
@@ -168,7 +194,7 @@ jobs:
           GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
           SENHA_FUNIS_UTRAX: ${{ secrets.SENHA_FUNIS_UTRAX }}   # U-TRAX (IDK): numeros sob NDA
           ALVO: ${{ steps.alvo.outputs.funis }}
-        run: if [ "$ALVO" = todos ]; then python gerar_funis.py; else python gerar_funis.py "$ALVO"; fi
+        run: if [ "$ALVO" = todos ]; then python gerar_funis.py; else python gerar_funis.py $ALVO; fi  # ALVO pode ser uma lista de slugs
 
       - name: Gerar dashboards de leads
         id: leads
@@ -182,7 +208,7 @@ jobs:
           GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
           SENHA_LEADS_ROCHA_MAZZO: ${{ secrets.SENHA_LEADS_ROCHA_MAZZO }}
           ALVO: ${{ steps.alvo.outputs.leads }}
-        run: if [ "$ALVO" = todos ]; then python gerar_leads.py; else python gerar_leads.py "$ALVO"; fi
+        run: if [ "$ALVO" = todos ]; then python gerar_leads.py; else python gerar_leads.py $ALVO; fi  # ALVO pode ser uma lista de slugs
 
       - name: Gerar dashboards de lancamento
         id: lancamento
@@ -191,7 +217,7 @@ jobs:
         env:
           META_ADS_TOKEN: ${{ secrets.META_ADS_TOKEN }}
           ALVO: ${{ steps.alvo.outputs.lancamento }}
-        run: if [ "$ALVO" = todos ]; then python gerar_lancamento.py; else python gerar_lancamento.py "$ALVO"; fi
+        run: if [ "$ALVO" = todos ]; then python gerar_lancamento.py; else python gerar_lancamento.py $ALVO; fi  # ALVO pode ser uma lista de slugs
 
       - name: Gerar dashboards do Google Ads
         id: google
@@ -203,7 +229,17 @@ jobs:
           GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
           GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
           ALVO: ${{ steps.alvo.outputs.google }}
-        run: if [ "$ALVO" = todos ]; then python gerar_google.py; else python gerar_google.py "$ALVO"; fi
+        run: if [ "$ALVO" = todos ]; then python gerar_google.py; else python gerar_google.py $ALVO; fi  # ALVO pode ser uma lista de slugs
+
+      # Registra a data (Brasilia) em cada dashboard gerado nesta rodada. A repescagem le esse arquivo.
+      - name: Marcar os gerados hoje
+        run: |
+          hoje=$(TZ=America/Sao_Paulo date +%F)
+          for cfg in clientes/*/config.json vendas/*/config.json black/*/config.json funis/*/config.json leads/*/config.json lancamento/*/config.json google/*/config.json; do
+            dir=$(dirname "$cfg"); slug=$(basename "$dir"); tipo=$(dirname "$dir")
+            if [ "$tipo" = clientes ]; then destino="$slug"; else destino="$tipo/$slug"; fi
+            if [ -f "site/$destino/index.html" ]; then echo "$hoje" > "site/$destino/gerado.txt"; fi
+          done
 
       # O Pages troca o site inteiro a cada publicacao: dashboard que nao foi gerado nesta rodada sumiria do ar.
       # Volta a ultima versao publicada dele (o ?t= fura o cache do Pages). So avisa se era pra ter sido gerado.
@@ -221,10 +257,13 @@ jobs:
             dir=$(dirname "$cfg"); slug=$(basename "$dir"); tipo=$(dirname "$dir")
             if [ "$tipo" = clientes ]; then destino="$slug"; var=ALVO_DISTRIBUICAO; else destino="$tipo/$slug"; var="ALVO_${tipo^^}"; fi
             [ -f "site/$destino/index.html" ] && continue
-            alvo="${!var}"; [ "$alvo" = todos ] || [ "$alvo" = "$slug" ] && falhou=1 || falhou=0
+            alvo="${!var}"; falhou=0
+            if [ "$alvo" = todos ] || [[ " $alvo " == *" $slug "* ]]; then falhou=1; fi
             mkdir -p "site/$destino"
             if curl -sfL --retry 5 --retry-delay 3 --retry-all-errors "https://carlos-primo.github.io/c2pro-dashboards/$destino/?t=$(date +%s)" -o "site/$destino/index.html"; then
               cp logo.png "site/$destino/logo.png"
+              # Leva junto a data da ultima geracao (sem ela, a repescagem refaz esse dashboard).
+              curl -sfL --retry 3 "https://carlos-primo.github.io/c2pro-dashboards/$destino/gerado.txt?t=$(date +%s)" -o "site/$destino/gerado.txt" || rm -f "site/$destino/gerado.txt"
               [ $falhou = 1 ] && echo "::warning::$destino nao foi gerado; ficou no ar a ultima versao publicada"
             else
               rm -rf "site/$destino"
@@ -248,6 +287,7 @@ jobs:
         run: mkdir -p site && cp -r redirecionar/. site/
 
       - uses: actions/upload-pages-artifact@v4
+        if: steps.alvo.outputs.vazio != '1'
         with:
           path: site
 
@@ -260,6 +300,7 @@ jobs:
 
   publicar:
     needs: gerar
+    if: needs.gerar.outputs.vazio != '1'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
