@@ -12,7 +12,6 @@ https://carlos-primo.github.io/c2pro-dashboards/<cliente>/
 |---|---|
 | C2Pro | https://carlos-primo.github.io/c2pro-dashboards/c2pro/ |
 | Evaldit Rafaela | https://carlos-primo.github.io/c2pro-dashboards/evaldit-rafaela-ibama/ |
-| Método NeuroappAvalia | https://carlos-primo.github.io/c2pro-dashboards/metodo-neuroapp-avalia-cartao/ |
 | Amanda Elia Advogada (período fixo: 22/12/2025 a 18/02/2026) | https://carlos-primo.github.io/c2pro-dashboards/amanda-elia/ |
 | Ingrid Villarraso (acompanhamento: todas as campanhas; hoje, 3, 7, 14 e 30 dias) | https://carlos-primo.github.io/c2pro-dashboards/ingrid-villarraso/ |
 
