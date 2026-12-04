@@ -46,6 +46,12 @@
       ],
       "hotmart": [
         "9057824"
+      ],
+      "subpaginas": [
+        {"nome": "R$ 9,90", "conjunto": "PG_9_90", "preco": 9.90, "url": "https://deboramaciel.com.br/cabelo-de-princesa-9-90/"},
+        {"nome": "R$ 37,90", "conjunto": "PG_37_90", "preco": 37.90, "url": "https://deboramaciel.com.br/cabelo-de-princesa-37-90/"},
+        {"nome": "R$ 47,90", "conjunto": "PG_47_90", "preco": 47.90, "url": "https://deboramaciel.com.br/cabelo-de-princesa-47-90/"},
+        {"nome": "R$ 97,90", "conjunto": "PG_97_90", "preco": 97.90, "url": "https://deboramaciel.com.br/cabelo-de-princesa-97-90/"}
       ]
     },
     {

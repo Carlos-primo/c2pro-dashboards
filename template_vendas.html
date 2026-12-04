@@ -533,6 +533,7 @@ function desenhar(){
 
   ${D.acumulado && (geral || (pg && slugAba(pg).includes(slugAba(D.acumulado.nome)))) ? secaoAcumulado() : ""}
   ${geral && P0.hotmart ? hotmartSecao(P0.hotmart, a) : ""}
+  ${pg && P0.paginas[pg].subpaginas ? secaoSubpaginas(P0.paginas[pg].subpaginas) : ""}
   ${pg && P0.paginas[pg].hotmart ? hotmartSecao(P0.paginas[pg].hotmart, a) : ""}
   ${geral && (D.google || D.faturamento_real) ? secaoPlataformas(P0) : ""}
   ${geral && P0.paginas ? secaoTipos(P0) : ""}
@@ -764,6 +765,35 @@ function hotmartAnuncios(h){
       <td>${fmtInt(x.compras_pixel)}</td></tr>`).join("")}
     ${semAd > 0 ? `<tr><td>Sem anúncio identificado<div class="sub" style="font-size:11px;margin-top:2px">a venda chegou sem o ID do anúncio: orgânico, link da bio, checkout direto ou página que não repassa o anúncio</div></td>
       <td>-</td><td>${fmtInt(semAd)}</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>` : ""}</tbody></table></div>`;
+}
+
+// Páginas de uma aba (uma oferta por página, cada uma no seu conjunto): Meta pelo conjunto, vendas reais pelo preço.
+function secaoSubpaginas(L){
+  const comHm = L.some(x => x.hotmart), F = esc((D.hotmart && D.hotmart.fonte) || "Hotmart");
+  const vendas = x => comHm ? (x.hotmart ? x.hotmart.vendas : 0) : x.compras;
+  const fat = x => comHm ? (x.hotmart ? x.hotmart.faturamento : 0) : x.faturamento;
+  const tot = {nome:"Total", ...Object.fromEntries(["gasto","impressoes","cliques","visitas","checkouts","compras","faturamento"]
+    .map(k => [k, L.reduce((s,x) => s + (x[k] || 0), 0)]))};
+  tot.hotmart = comHm ? {vendas: L.reduce((s,x) => s + vendas(x), 0), faturamento: L.reduce((s,x) => s + fat(x), 0)} : null;
+  const tg = tot.gasto, melhor = Math.max(...L.filter(x => x.gasto).map(x => vendas(x) ? fat(x)/x.gasto : 0));
+  const linha = (x, total) => { const m = derivadas(x), v = vendas(x), f = fat(x), r = div(f, m.gasto);
+    return `<tr${total ? ' class="total"' : ""}><td>${total ? "<b>Total</b>" : x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nome)}</a>` : esc(x.nome)}
+        ${!total && x.preco != null ? `<span class="badge${x.rodando ? " on" : ""}">${x.rodando ? "rodando" : "parada"}</span>` : ""}</td>
+      <td>${fmtMoeda(m.gasto)}</td><td>${total ? "100%" : pctOu(div(m.gasto*100, tg))}</td>
+      <td>${fmtInt(m.visitas)}</td><td>${moedaOu(m.c_visita)}</td><td>${fmtInt(m.checkouts)}</td><td>${pctOu(m.tx_checkout)}</td>
+      <td>${fmtInt(m.compras)}</td>${comHm ? `<td>${fmtInt(v)}</td>` : ""}<td>${fmtMoeda(f)}</td>
+      <td>${pctOu(div(v*100, m.visitas))}</td><td class="hl">${m.gasto && v ? fmtMoeda(m.gasto/v) : "-"}</td>
+      <td class="${!total && r != null && r === melhor && r > 0 ? "pos" : ""}">${r == null ? "-" : fmtX(r)}</td><td>${moedaOu(div(f, m.visitas))}</td></tr>`; };
+  return `<section>
+    <div class="sec-head"><div><h2>Resultado por página</h2>
+      <p class="sub">Cada página tem a sua oferta e o seu conjunto. Investimento, visitas e checkouts vêm do Meta pelo conjunto${comHm ? `; vendas e faturamento são as vendas reais na ${F}, separadas pelo preço pago` : ""}.</p></div></div>
+    <div class="card tbl-wrap"><table>
+      <thead><tr><th>Página</th><th>Investimento</th><th>% da verba</th><th>Visitas</th><th>Custo por visita</th><th>Checkouts</th>
+        <th>Visita para checkout</th><th>Compras no pixel</th>${comHm ? `<th>Vendas ${F}</th><th>Faturamento ${F}</th>` : "<th>Faturamento</th>"}
+        <th>Visita para venda</th><th>Custo por venda</th><th>ROAS${comHm ? " real" : ""}</th><th>Receita por visita</th></tr></thead>
+      <tbody>${L.filter(x => x.preco != null || x.gasto > 0 || vendas(x)).map(x => linha(x)).join("")}${linha(tot, true)}</tbody>
+    </table></div>
+  </section>`;
 }
 
 // Vendas reais na Hotmart x compras que o pixel registrou, no período escolhido.

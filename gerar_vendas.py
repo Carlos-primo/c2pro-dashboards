@@ -37,6 +37,10 @@ Dashboard unico da Debora (Vita Hair, 24/11/2026, pedido do Carlos: juntar o de 
                                   "resultado": "leads" abre a aba com custo por lead em destaque e leads por dia.
                                   "hotmart": vendas reais daqueles produtos na Hotmart dentro da aba (precisa do
                                   bloco "hotmart" do config com todos os produtos)
+                                  "subpaginas": [{"nome": "R$ 9,90", "conjunto": "PG_9_90", "preco": 9.90, "url": "..."}]
+                                  tabela "Resultado por pagina" dentro da aba: Meta pelo trecho no nome do conjunto,
+                                  Hotmart pelo preco pago (mesmo produto, uma oferta por pagina). Debora, 04/12/2026:
+                                  Cabelo de Princesa com as paginas de R$ 9,90, 37,90, 47,90 e 97,90
   "acumulado": {"nome": "Black", "inicio": "2026-10-27", "produtos": ["8879726"],
                 "campanhas": {"contem": ["BLACK"], "sem": ["ELETROFISICO"]}}
                                   quadro fixo (nao depende do periodo): tudo que os produtos venderam na Hotmart do
@@ -305,6 +309,41 @@ def diario_paginas(ontem):
     return {n: [{"data": d, **por[n].get(d, metricas({}))} for d in datas] for n in nomes_paginas()}
 
 
+_STATUS_CONJUNTOS = []
+
+
+def status_conjuntos():
+    """Conjuntos da conta com campanha e status efetivo (uma chamada so, reaproveitada em todos os periodos)."""
+    if not _STATUS_CONJUNTOS:
+        for conta_id in contas():
+            _STATUS_CONJUNTOS.extend(api(f"{conta_id}/adsets", fields="name,effective_status,campaign{name}", limit=500))
+    return _STATUS_CONJUNTOS
+
+
+def eh_subpagina(sub, nome_conjunto):
+    return sem_acento(sub["conjunto"]) in sem_acento(nome_conjunto)
+
+
+def subpaginas_meta(pg, adsets, total, dias):
+    """Paginas de uma aba separadas pelo conjunto (cada pagina roda num conjunto proprio, com o mesmo trecho no nome
+    em todas as campanhas da aba). Debora, 04/12/2026: Cabelo de Princesa com uma pagina por preco (PG_9_90...).
+    "rodando" = algum conjunto daquela pagina ativo agora (status efetivo: campanha pausada conta como parada)."""
+    linhas = []
+    for s in pg["subpaginas"]:
+        meus = [a for a in adsets if eh_subpagina(s, a["conjunto"])]
+        rodando = any(c.get("effective_status") == "ACTIVE" and eh_subpagina(s, c.get("name", ""))
+                      and pagina_de((c.get("campaign") or {}).get("name", "")) == pg["nome"]
+                      for c in status_conjuntos())
+        linhas.append({"nome": s["nome"], "url": s.get("url", ""), "preco": s.get("preco"),
+                       "rodando": rodando, **somar(meus)})
+    resto = [a for a in adsets if not any(eh_subpagina(s, a["conjunto"]) for s in pg["subpaginas"])]
+    if resto and any(a["gasto"] > 0 or a["compras"] > 0 for a in resto):
+        linhas.append({"nome": "Outros conjuntos", "url": "", "preco": None, "rodando": False, **somar(resto)})
+    conferir(abs(sum(x["gasto"] for x in linhas) - total["gasto"]) < 1,
+             f"paginas de {pg['nome']} {dias}d: investimento dos conjuntos difere da soma das campanhas")
+    return linhas
+
+
 def bloco_distribuicao():
     """Dashboard de distribuicao da mesma conta (regra fixa do gerar.py: DISTRIBUICAO no nome)."""
     import gerar as base
@@ -523,6 +562,15 @@ def periodo(dias, ontem, status_camp, segmentos, inicio=None):
         paginas = {n: {"atual": somar(c for c in campanhas if c["pagina"] == n),
                        "anterior": somar(c for c in anteriores if pagina_de(c["nome"]) == n)}
                    for n in nomes_paginas()}
+        if any(pg.get("subpaginas") for pg in CFG["paginas"]):
+            adsets = [{"id": l["adset_id"], "campanha": l["campaign_name"], "conjunto": l.get("adset_name", ""),
+                       **metricas(l)}
+                      for l in insights("adset", inicio, fim, "adset_id,adset_name,campaign_name," + CAMPOS_METRICAS)]
+            for pg in CFG["paginas"]:
+                if pg.get("subpaginas"):
+                    paginas[pg["nome"]]["subpaginas"] = subpaginas_meta(
+                        pg, [a for a in adsets if pagina_de(a["campanha"]) == pg["nome"]],
+                        paginas[pg["nome"]]["atual"], dias)
 
     atual = conta_total(inicio, fim)
     soma = sum(c["gasto"] for c in campanhas)
@@ -616,6 +664,23 @@ def bloco_hotmart(slug, periodos, fuso):
         for nome, ids in abas.items():
             if p.get("paginas") and nome in p["paginas"]:
                 p["paginas"][nome]["hotmart"] = mod.resumo([l for l in linhas if l.get("produto") in ids], ini, fim_p)
+        # Paginas da aba pelo preco pago (mesmo produto, uma oferta por pagina): valor da venda sem juros = preco.
+        for pg in CFG.get("paginas", []):
+            subs = (p.get("paginas") or {}).get(pg["nome"], {}).get("subpaginas")
+            if not subs or not pg.get("hotmart"):
+                continue
+            daba = [l for l in linhas if l.get("produto") in {str(x) for x in pg["hotmart"]}]
+            casa = lambda l, s: s.get("preco") is not None and abs(l["valor"] - s["preco"]) < 0.01
+            for s, linha in zip(pg["subpaginas"], subs):
+                r = mod.resumo([l for l in daba if casa(l, s)], ini, fim_p)
+                linha["hotmart"] = {k: r[k] for k in ("vendas", "faturamento", "devolvidas")}
+            r = mod.resumo([l for l in daba if not any(casa(l, s) for s in pg["subpaginas"])], ini, fim_p)
+            if r["vendas"]:
+                subs.append({"nome": "Outro preço", "url": "", "preco": None, "rodando": False, **metricas({}),
+                             "hotmart": {k: r[k] for k in ("vendas", "faturamento", "devolvidas")}})
+            conferir(sum(x.get("hotmart", {}).get("vendas", 0) for x in subs)
+                     == p["paginas"][pg["nome"]]["hotmart"]["vendas"],
+                     f"vendas por pagina de {pg['nome']} nao batem com o total da aba")
         cruzar_anuncios(p["hotmart"], p["anuncios"])
         for pg in (p.get("paginas") or {}).values():
             if pg.get("hotmart"):
