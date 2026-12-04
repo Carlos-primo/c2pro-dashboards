@@ -11,6 +11,13 @@ Mostra so volume: criativos que mais geraram leads e o funil geral de todas as c
 Regra: investimento, custo e comparacao com periodo anterior NAO entram na pagina nem no payload. O gasto so e usado aqui
 dentro pra conferir a consistencia dos totais.
 
+Excecao, so com pedido do Carlos (hoje so a Acesso Contabil, 04/12/2026):
+  "custos": true    entram valor usado, custo por resultado (lead), CPM, CPC, custo por lead qualificado e a secao
+                    "Campanhas e publicos" (cada campanha com os conjuntos e a descricao do publico de cada um).
+  "periodos": [1, 3, 7, 14, 30, "mes", "mes_passado"]   troca os botoes de periodo (padrao 7 e 30). 1 = ontem,
+                    "mes" = do dia 1 ate ontem, "mes_passado" = o mes anterior inteiro. 30 e obrigatorio.
+  "periodo_inicial": "7"   periodo que abre primeiro (padrao 30).
+
 Respostas do formulario (opcional): com o campo "planilha" no config.json, le a planilha publica do Google
 Sheets que recebe os leads do formulario e soma os qualificados, por segmento e por anuncio. So numeros agregados entram
 no payload; nome e telefone nunca saem daqui.
@@ -42,7 +49,7 @@ AQUI = Path(__file__).resolve().parent
 SITE = AQUI / "site" / "leads"
 CFG = {}
 
-PERIODOS = [7, 30]
+PERIODOS = [7, 30]  # padrao; o config pode trocar com "periodos"
 
 CAMPOS_METRICAS = ("spend,impressions,reach,inline_link_clicks,actions,action_values,"
                    "video_p25_watched_actions,video_p50_watched_actions,video_p75_watched_actions,"
@@ -85,6 +92,11 @@ def insights(nivel, inicio, fim, campos, **extra):
     )
 
 
+def CUSTOS():
+    """Valor usado e custos na pagina: so com "custos": true no config (excecao da regra dos dashboards de leads)."""
+    return bool(CFG.get("custos"))
+
+
 def PRINCIPAL():
     """Metrica que ranqueia os criativos: 'leads' (padrao) ou 'contatos', definida no config.json."""
     return CFG.get("metrica_principal", "leads")
@@ -101,7 +113,8 @@ def metricas(linha):
     acoes = {a["action_type"]: float(a["value"]) for a in linha.get("actions", [])}
     valores = {a["action_type"]: float(a["value"]) for a in linha.get("action_values", [])}
     video = lambda campo: sum(float(a["value"]) for a in linha.get(campo, []))
-    return {
+    custo = {"gasto": float(linha.get("spend", 0))} if CUSTOS() else {}
+    return {**custo,
         "impressoes": int(linha.get("impressions", 0)),
         "alcance": int(linha.get("reach", 0)),
         "cliques": float(linha.get("inline_link_clicks", 0)),
@@ -165,7 +178,7 @@ def agrupar_criativos(anuncios):
             "impressoes": sum(a["impressoes"] for a in lista),
             "cliques": sum(a["cliques"] for a in lista),
             "alcance": sum(a["alcance"] for a in lista),
-            **{k: sum(a[k] for a in lista) for k in CAMPOS_SOMA},
+            **{k: sum(a[k] for a in lista) for k in CAMPOS_SOMA + (("gasto",) if CUSTOS() else ())},
             "conjuntos": len({a["conjunto"] for a in lista}),
             "ativo": any(a.get("status") == "ACTIVE" for a in lista),
             **{k: melhor.get(k, "") for k in ("thumb", "instagram", "previa")},
@@ -174,12 +187,82 @@ def agrupar_criativos(anuncios):
     return criativos
 
 
-def periodo(dias, ontem):
-    fim = ontem
-    inicio = fim - dt.timedelta(days=dias - 1)
+def intervalo(chave, ontem):
+    """Inicio e fim do periodo: N dias ate ontem, "mes" (dia 1 ate ontem) ou "mes_passado" (mes anterior inteiro).
+    Usa o mes de ontem: na rodada do dia 1, "mes" ainda mostra o mes que acabou de fechar, inteiro."""
+    if chave == "mes":
+        return ontem.replace(day=1), ontem
+    if chave == "mes_passado":
+        fim = ontem.replace(day=1) - dt.timedelta(days=1)
+        return fim.replace(day=1), fim
+    return ontem - dt.timedelta(days=int(chave) - 1), ontem
+
+
+def publicos(inicio, fim, gasto_conta):
+    """Conjuntos (publicos) que gastaram no periodo, com a campanha de cada um. So com "custos"."""
+    saida = []
+    for l in insights("adset", inicio, fim, "adset_id,adset_name,campaign_id," + CAMPOS_METRICAS):
+        m = metricas(l)
+        if m["gasto"] > 0:
+            saida.append({"id": l["adset_id"], "nome": l["adset_name"], "campanha_id": l["campaign_id"],
+                          **{k: m[k] for k in ("gasto", "impressoes", "cliques", "visitas", "leads", "contatos")}})
+    conferir(abs(sum(p["gasto"] for p in saida) - gasto_conta) < 0.05,
+             f"{inicio}..{fim}: soma dos publicos difere do total da conta")
+    return sorted(saida, key=lambda p: -p["gasto"])
+
+
+def descrever_publico(t):
+    """Targeting do conjunto em linguagem de cliente: quem, onde e idade."""
+    quem = [c.get("name", "") for c in t.get("custom_audiences") or []]
+    interesses = [x["name"] for spec in t.get("flexible_spec") or [] for v in spec.values() if isinstance(v, list)
+                  for x in v if isinstance(x, dict) and x.get("name")]
+    advantage = (t.get("targeting_automation") or {}).get("advantage_audience") == 1
+    partes = []
+    if quem:
+        partes.append("Público: " + ", ".join(quem))
+    if interesses:
+        partes.append("Interesses: " + ", ".join(interesses))
+    if not quem and not interesses:
+        partes.append("Público aberto" + (" com Advantage+ (a Meta procura quem tem mais chance de virar lead)"
+                                           if advantage else ""))
+    elif advantage:
+        partes.append("Advantage+ de público ligado")
+    fora = [c.get("name", "") for c in t.get("excluded_custom_audiences") or []]
+    if fora:
+        partes.append("Exclui: " + ", ".join(fora))
+    geo = t.get("geo_locations") or {}
+    lugares = ["Brasil" if c == "BR" else c for c in geo.get("countries", [])]
+    lugares += [x.get("name", "") for k in ("regions", "cities") for x in geo.get(k, []) or []]
+    if lugares:
+        partes.append(", ".join(lugares))
+    ida, idb = t.get("age_min", 18), t.get("age_max", 65)
+    partes.append(f"{ida} a {idb}{'+' if idb >= 65 else ''} anos" + (" (sugestão)" if advantage else ""))
+    generos = t.get("genders") or []
+    if generos == [1]:
+        partes.append("só homens")
+    elif generos == [2]:
+        partes.append("só mulheres")
+    return " · ".join(partes)
+
+
+def detalhes_publicos(ids):
+    """Status e descricao do publico de cada conjunto."""
+    info, ids = {}, list(ids)
+    for i in range(0, len(ids), 50):
+        filtro = [{"field": "adset.id", "operator": "IN", "value": ids[i:i + 50]}]
+        for a in api(f"{CFG['conta_anuncio']}/adsets", fields="effective_status,targeting",
+                     filtering=json.dumps(filtro), limit=50):
+            info[a["id"]] = {"status": a.get("effective_status", ""),
+                             "descricao": descrever_publico(a.get("targeting") or {})}
+    return info
+
+
+def periodo(chave, ontem):
+    inicio, fim = intervalo(chave, ontem)
+    dias = f"{chave} ({inicio}..{fim})"
 
     campanhas, gasto_campanhas = [], 0.0
-    for l in insights("campaign", inicio, fim, "campaign_name," + CAMPOS_METRICAS):
+    for l in insights("campaign", inicio, fim, "campaign_id,campaign_name," + CAMPOS_METRICAS):
         gasto = float(l.get("spend", 0))
         conferir(CFG.get("filtro_campanha", "").upper() in l["campaign_name"].upper(),
                  f"campanha fora do filtro: {l['campaign_name']}")
@@ -187,7 +270,9 @@ def periodo(dias, ontem):
             gasto_campanhas += gasto
             m = metricas(l)
             campanhas.append({"nome": l["campaign_name"], "leads": m["leads"], "contatos": m["contatos"],
-                              "compras": m["compras"]})
+                              "compras": m["compras"],
+                              **({"id": l["campaign_id"], **{k: m[k] for k in ("gasto", "impressoes", "cliques")}}
+                                 if CUSTOS() else {})})
     campanhas.sort(key=lambda c: -c[PRINCIPAL()])
 
     anuncios = []
@@ -197,17 +282,18 @@ def periodo(dias, ontem):
 
     atual, gasto_conta = conta_total(inicio, fim)
     conferir(abs(gasto_campanhas - gasto_conta) < 0.05,
-             f"total {dias}d da conta difere da soma das campanhas")
+             f"total {dias} da conta difere da soma das campanhas")
     for k in ("leads", "contatos"):
         soma = sum(a[k] for a in anuncios)
         conferir(abs(soma - atual[k]) < 0.5,
-                 f"{k} {dias}d da conta ({atual[k]:.0f}) diferem da soma dos anuncios ({soma:.0f})")
+                 f"{k} {dias} da conta ({atual[k]:.0f}) diferem da soma dos anuncios ({soma:.0f})")
 
     return {
         "inicio": inicio.isoformat(), "fim": fim.isoformat(),
         "atual": atual,
         "campanhas": campanhas,
         "anuncios": anuncios,
+        **({"publicos": publicos(inicio, fim, gasto_conta)} if CUSTOS() else {}),
     }
 
 
@@ -216,7 +302,7 @@ def bloco_google(cid, ontem):
     Mesma regra da pagina: sem investimento, custo ou comparacao. Reaproveita as consultas do gerar_google.py."""
     g = gerar_google.Google(cid)
     saida = {}
-    for d in PERIODOS:
+    for d in [int(k) for k in map(str, CFG.get("periodos", PERIODOS)) if k.isdigit()]:
         p = gerar_google.periodo(g, d, ontem)
         saida[str(d)] = {
             "atual": {"contatos": p["cur"]["conv"], "impressoes": p["cur"]["imp"], "cliques": p["cur"]["cli"]},
@@ -272,6 +358,8 @@ def ler_planilha(cfg):
     col_seg, col_qual = coluna(cfg["segmento"]), coluna(cfg["qualificacao"])
     conferir(col_seg and col_qual, "colunas de segmento e qualificacao nao encontradas na planilha")
     return [{"criado": dt.datetime.fromisoformat(l["created_time"]), "anuncio": l.get("ad_name", ""),
+             # A integracao grava os IDs com prefixo ("c:123", "as:456"); o numero e o mesmo da API.
+             "campanha": l.get("campaign_id", "").split(":")[-1], "publico": l.get("adset_id", "").split(":")[-1],
              "segmento": l[col_seg].strip().lower(),
              "qualificado": l[col_qual].strip().lower() == cfg["qualificado"]} for l in linhas]
 
@@ -286,6 +374,9 @@ def resumo_formulario(linhas, inicio, fim, fuso):
         "segmentos": sorted(({"nome": k.replace("_", " ").capitalize(), "leads": len(v), "qualificados": qual(v)}
                              for k, v in agrupar("segmento").items()), key=lambda s: -s["leads"]),
         "anuncios": {k: {"leads": len(v), "qualificados": qual(v)} for k, v in agrupar("anuncio").items()},
+        **({"campanhas": {k: {"leads": len(v), "qualificados": qual(v)} for k, v in agrupar("campanha").items()},
+            "publicos": {k: {"leads": len(v), "qualificados": qual(v)} for k, v in agrupar("publico").items()}}
+           if CUSTOS() else {}),
     }
 
 
@@ -296,7 +387,19 @@ def montar_dados(slug):
     agora = dt.datetime.now(fuso)
     ontem = agora.date() - dt.timedelta(days=1)
 
-    periodos = {str(d): periodo(d, ontem) for d in PERIODOS}
+    lista = [str(d) for d in CFG.get("periodos", PERIODOS)]
+    conferir("30" in lista, "periodos precisa ter 30")
+    periodos = {k: periodo(k, ontem) for k in lista}
+
+    if CUSTOS():
+        status = {c["id"]: c.get("effective_status", "")
+                  for c in api(f"{CFG['conta_anuncio']}/campaigns", fields="effective_status", limit=500)}
+        det = detalhes_publicos({p["id"] for per in periodos.values() for p in per["publicos"]})
+        for per in periodos.values():
+            for c in per["campanhas"]:
+                c["status"] = status.get(c["id"], "")
+            for p in per["publicos"]:
+                p.update(det.get(p["id"], {"status": "", "descricao": ""}))
 
     # Detalhes dos criativos uma vez so, pra todos os anuncios de todos os periodos.
     todos = {a["id"]: a for p in periodos.values() for a in p["anuncios"]}
@@ -322,6 +425,8 @@ def montar_dados(slug):
         "nome": CFG["nome"],
         "subtitulo": CFG.get("subtitulo", ""),
         "principal": PRINCIPAL(),
+        "custos": CUSTOS(),
+        "periodo_inicial": str(CFG.get("periodo_inicial", "30")),
         "gerado_em": agora.isoformat(timespec="minutes"),
         "periodos": periodos,
         "hotmart": hotmart,

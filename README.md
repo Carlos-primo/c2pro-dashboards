@@ -158,13 +158,19 @@ https://carlos-primo.github.io/c2pro-dashboards/leads/<cliente>/
 | Krav Maga Tatuapé | https://carlos-primo.github.io/c2pro-dashboards/leads/krav-maga-tatuape/ |
 | Krav Maga ABC | https://carlos-primo.github.io/c2pro-dashboards/leads/krav-maga-abc/ |
 | Rocha Mazzo Advogados | https://carlos-primo.github.io/c2pro-dashboards/leads/rocha-mazzo/ |
-| Acesso Contábil Empresarial (Prof. Osvaldo) | https://carlos-primo.github.io/c2pro-dashboards/leads/acesso-contabil/ |
+| Acesso Contábil Empresarial (Prof. Osvaldo): com custos desde 04/12/2026 (ontem, 3, 7, 14, 30 dias, este mês e mês passado) | https://carlos-primo.github.io/c2pro-dashboards/leads/acesso-contabil/ |
 
 - **Resumo:** leads no período e quantos criativos geraram lead
 - **Criativos que mais geraram leads:** ranking por quantidade de leads, cada criativo somado em todos os públicos em que rodou, com link pro Instagram e prévia
 - **Funil geral:** impressões > cliques no link (CTR) > visitas à página, quando houver > leads (conversão em lead)
 
 Filtro de período: últimos 7 e 30 dias. Leads são os que a Meta registrou (formulário ou pixel).
+
+Exceção, só com pedido do Carlos (hoje só a Acesso Contábil): `"custos": true` mostra as métricas principais (resultado,
+custo por resultado, valor usado, leads qualificados e custo por qualificado, CPM, CTR, CPC), valor e custo por lead em
+cada criativo e a seção "Campanhas e públicos" (cada campanha com os conjuntos e a descrição do público: personalizado,
+interesses, Advantage+, local e idade). `periodos` troca os botões (ex. `[1, 3, 7, 14, 30, "mes", "mes_passado"]`;
+30 é obrigatório) e `periodo_inicial` escolhe o que abre primeiro.
 Rodar no PC: `python gerar_leads.py [slug]` e abrir `site/leads/<slug>/index.html`.
 Senha opcional: secret `SENHA_LEADS_<SLUG>` no passo "Gerar dashboards de leads" do workflow.
 

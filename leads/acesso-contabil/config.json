@@ -2,6 +2,9 @@
   "nome": "Acesso Contábil Empresarial",
   "subtitulo": "Acompanhamento de leads",
   "conta_anuncio": "act_7043174842371471",
+  "custos": true,
+  "periodos": [1, 3, 7, 14, 30, "mes", "mes_passado"],
+  "periodo_inicial": "7",
   "planilha": {
     "id": "1fbjuUud6RWkvBCMw45sa2llUFd9YrD6ySjILSfhjznc",
     "gid": "899447267",

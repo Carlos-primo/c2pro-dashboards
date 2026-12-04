@@ -102,6 +102,23 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:20p
 .seg .qtd{text-align:right;font:600 22px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--t-strong)}
 .seg .qtd span{display:block;margin-top:4px;font:400 12px/1.4 var(--mono);color:var(--t-muted)}
 
+/* ---------- campanhas e públicos ---------- */
+.camps{display:flex;flex-direction:column;gap:16px}
+.camp{padding:18px 20px}
+.camp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.camp .nm{color:var(--t-strong);font-weight:600;font-size:16px;line-height:1.3;word-break:break-word}
+.camp .eti{font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t-faint);margin-bottom:6px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.nums div{padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--b-sub);font:400 11px/1.3 var(--mono);color:var(--t-faint);text-transform:uppercase;letter-spacing:.04em}
+.nums div.hl{border-color:var(--b-acc);background:var(--acc-soft)}
+.nums b{display:block;margin-top:4px;font:600 17px/1.2 var(--mono);font-variant-numeric:tabular-nums;color:var(--t-strong);letter-spacing:0;text-transform:none}
+.nums div.hl b{color:var(--acc-h)}
+.pubs{margin-top:16px;border-top:1px solid var(--b-sub)}
+.pub{padding:14px 0 4px 14px;border-left:2px solid var(--b-acc);margin-top:14px}
+.pub .nm{font-size:15px}
+.pub .ds{color:var(--t-muted);font-size:13px;line-height:1.5;margin-top:4px}
+.pub .nums{margin-top:10px}
+
 /* ---------- funil ---------- */
 .funil{padding:28px 24px 24px}
 .fn-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 24px;align-items:center}
@@ -223,14 +240,14 @@ async function iniciar(){
 }
 
 // ---------- dashboard ----------
-let D, PER = "30";
-try { PER = localStorage.getItem("c2pro-leads-periodo") || "30"; } catch(_){}
+let D, PER = null;
+try { PER = localStorage.getItem("c2pro-leads-periodo"); } catch(_){}
 
 function render(dados){ D = dados;
   Object.values(D.periodos).forEach(P => P.formulario && P.criativos.forEach(c => {
     const f = P.formulario.anuncios[c.nome];
     c.qualificados = f ? f.qualificados : 0;
-  })); if (!D.periodos[PER]) PER = "30"; desenhar(); }
+  })); if (!D.periodos[PER]) PER = D.periodos[D.periodo_inicial] ? D.periodo_inicial : "30"; desenhar(); }
 
 function tile(lbl, val, extra, hero){
   return `<div class="card tile${hero?" hero":""}"><div class="lbl">${esc(lbl)}</div>
@@ -290,7 +307,14 @@ function funil(a){
   return html + `</div>`;
 }
 
-const NOMES_PER = {"7":"Últimos 7 dias","30":"Últimos 30 dias"};
+const NOMES_PER = {"1":"Ontem","3":"Últimos 3 dias","7":"Últimos 7 dias","14":"Últimos 14 dias","30":"Últimos 30 dias",
+                   "mes":"Este mês","mes_passado":"Mês passado"};
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const nomeMes = iso => MESES[+iso.slice(5,7) - 1];
+// Nome do período no texto (meta e seções): mês passado e este mês ganham o nome do mês.
+const nomePer = (k, P) => k === "mes_passado" ? `Mês passado (${nomeMes(P.inicio)})`
+  : k === "mes" ? `Este mês (${nomeMes(P.inicio)})` : (NOMES_PER[k] || k+" dias");
+const custo = (gasto, qtd) => qtd ? fmtBRL(gasto/qtd) : "-";
 
 function desenhar(){
   const P = D.periodos[PER];
@@ -309,22 +333,26 @@ function desenhar(){
     </div>` : ""}
   </header>
   <div class="meta">
-    <span>${NOMES_PER[PER] || PER+" dias"}: ${faixa(P.inicio, P.fim)}</span>
+    <span>${nomePer(PER, P)}: ${faixa(P.inicio, P.fim)}</span>
     <span>Atualizado em ${quando}</span>
   </div>
 
-  <section>
+  ${D.custos ? principaisSecao(a, P) : ""}
+
+  ${D.custos ? "" : `<section>
     <div class="tiles">
       ${G ? tile(`${R().pl} no total`, fmtInt(a[K()] + G.atual.contatos), `${fmtInt(a[K()])} Meta Ads · ${fmtInt(G.atual.contatos)} Google Ads`, true)
           : tile(R().pl, fmtInt(a[K()]), null, true)}
       ${G ? tile("Meta Ads", fmtInt(a[K()]), "Instagram, Facebook e WhatsApp") + tile("Google Ads", fmtInt(G.atual.contatos), "Pesquisa e Performance Max") : ""}
       ${tile(`Criativos que geraram ${R().um}`, fmtInt(comLead.length), `de ${plural(P.criativos.length, "criativo que rodou", "criativos que rodaram")}`)}
     </div>
-  </section>
+  </section>`}
 
   ${D.hotmart ? hotmartSecao(D.hotmart, P) : ""}
 
-  ${P.formulario ? formularioSecao(P.formulario) : ""}
+  ${P.formulario ? formularioSecao(P.formulario, a) : ""}
+
+  ${D.custos ? campanhasSecao(P) : ""}
 
   <section>
     <div class="sec-head"><h2>Engajamento e vídeo${G ? " (Meta Ads)" : ""}</h2>
@@ -353,12 +381,13 @@ function desenhar(){
   ${G ? googleSecao(G) : ""}
 
   <footer>
+    ${D.custos ? `<div style="margin-bottom:12px"><b>Resultado:</b> ${R().varios} que a Meta registrou. <b>Custo por resultado:</b> valor usado ÷ ${R().varios}. <b>Valor usado:</b> o que a Meta cobrou no período, sem impostos. <b>Custo por lead qualificado:</b> valor usado ÷ leads que disseram sim no formulário. <b>Público:</b> o conjunto de anúncios e para quem ele mostra o anúncio.</div>` : ""}
     <div><b>Campanhas incluídas:</b> ${P.campanhas.map(c => esc(c.nome)).join(", ") || "nenhuma no período"}.</div>
     <div style="margin-top:12px"><b>Hook rate:</b> views de 3 segundos ÷ impressões. <b>Retenção:</b> ThruPlays (15s ou vídeo completo) ÷ views de 3 segundos. Só vídeos entram nessas duas taxas. <b>Engajamentos:</b> curtidas, comentários, compartilhamentos, salvamentos e cliques na publicação.</div>
     ${P.formulario ? `<div style="margin-top:12px"><b>Respostas do formulário:</b> contadas pela data de envio, direto da planilha que recebe os leads. Qualificado é quem respondeu que tem interesse em contratar o serviço. O total pode diferir um pouco do número de leads da Meta, que conta pela data do anúncio.</div>` : ""}
     ${D.hotmart ? `<div style="margin-top:12px"><b>Vendas na Hotmart:</b> vendas aprovadas e concluídas de ${esc(D.hotmart.produtos.join(", "))}, pela data de aprovação, direto da API da Hotmart. Entram vendas de qualquer origem (anúncio, orgânico, link direto). Reembolsos e chargebacks ficam fora das vendas e aparecem à parte. <b>Compras no pixel:</b> as que a Meta atribuiu aos anúncios de todas as campanhas da conta (7 dias após o clique ou 1 dia após a visualização).</div>` : ""}
     ${G ? `<div style="margin-top:12px"><b>Google Ads:</b> contatos são as conversões registradas pelo Google (clique no WhatsApp e ligações). Os temas da Performance Max são agrupamentos do próprio Google.</div>` : ""}
-    <div style="margin-top:12px">Dados puxados direto da API da Meta${G ? " e do Google Ads" : ""}. ${K() === "contatos" ? "Contatos são as conversas iniciadas que a Meta registrou (janela de 7 dias)" : "Leads são os que a Meta registrou (formulário ou pixel)"} e podem diferir do CRM. Atualiza sozinho todo dia às 2h. O dia de hoje não entra, os períodos terminam ontem.</div>
+    <div style="margin-top:12px">Dados puxados direto da API da Meta${G ? " e do Google Ads" : ""}. ${K() === "contatos" ? "Contatos são as conversas iniciadas que a Meta registrou (janela de 7 dias)" : "Leads são os que a Meta registrou (formulário ou pixel)"} e podem diferir do CRM. Atualiza sozinho todo dia às 2h. O dia de hoje não entra, os períodos terminam ontem${D.periodos.mes_passado ? " (o mês passado vai do dia 1 ao último dia do mês anterior)" : ""}.</div>
   </footer>
   </div>`;
 
@@ -369,7 +398,63 @@ function desenhar(){
 }
 
 // Qualidade dos leads a partir das respostas do formulário (planilha). Só números agregados.
-function formularioSecao(F){
+// Métricas principais (só com "custos" no config): resultado, custo por resultado e valor usado.
+function principaisSecao(a, P){
+  const comLead = P.criativos.filter(c => c[K()] > 0);
+  const F = P.formulario;
+  return `<section>
+    <div class="sec-head"><h2>Métricas principais</h2>
+      <p class="sub">${nomePer(PER, P)}, todas as campanhas da conta somadas.</p></div>
+    <div class="tiles">
+      ${tile(`Resultado (${R().varios})`, fmtInt(a[K()]), R().desc, true)}
+      ${tile("Custo por resultado", custo(a.gasto, a[K()]), `valor usado ÷ ${R().varios}`, true)}
+      ${tile("Valor usado", fmtBRL(a.gasto), a.gasto ? `${fmtBRL(a.gasto / ((new Date(P.fim) - new Date(P.inicio)) / 864e5 + 1))} por dia, em média` : "nada investido no período")}
+      ${F ? tile("Leads qualificados", fmtInt(F.qualificados), `${custo(a.gasto, F.qualificados)} por qualificado`) : ""}
+    </div>
+    <div class="tiles" style="margin-top:16px">
+      ${tile("Impressões", fmtInt(a.impressoes), `CPM ${custo(a.gasto*1000, a.impressoes)}`)}
+      ${tile("Cliques no link", fmtInt(a.cliques), `CTR ${pctOu(a.ctr)} · CPC ${custo(a.gasto, a.cliques)}`)}
+      ${tile("Alcance", fmtInt(a.alcance), `frequência ${a.alcance ? (a.impressoes/a.alcance).toFixed(2).replace(".", ",") : "-"}`)}
+      ${tile(`Criativos que geraram ${R().um}`, fmtInt(comLead.length), `de ${plural(P.criativos.length, "criativo que rodou", "criativos que rodaram")}`)}
+    </div>
+  </section>`;
+}
+
+// Campanhas com os públicos (conjuntos) de cada uma: resultado, custo por resultado e valor usado.
+const STATUS = {ACTIVE:"no ar", PAUSED:"pausada", CAMPAIGN_PAUSED:"campanha pausada", ADSET_PAUSED:"pausado",
+                ARCHIVED:"arquivada", DELETED:"apagada"};
+function numeros(x, f){
+  return `<div class="nums">
+    <div class="hl">Resultado<b>${fmtInt(x[K()])} ${x[K()] === 1 ? R().um : R().varios}</b></div>
+    <div class="hl">Custo por resultado<b>${custo(x.gasto, x[K()])}</b></div>
+    <div>Valor usado<b>${fmtBRL(x.gasto)}</b></div>
+    ${f ? `<div>Qualificados<b>${fmtInt(f.qualificados)} · ${custo(x.gasto, f.qualificados)}</b></div>` : ""}
+    <div>CTR<b>${pctOu(div(x.cliques*100, x.impressoes))}</b></div>
+  </div>`;
+}
+function campanhasSecao(P){
+  const F = P.formulario, vazio = {leads:0, qualificados:0};
+  const camps = [...P.campanhas].sort((a,b) => b.gasto - a.gasto);
+  return `<section>
+    <div class="sec-head"><h2>Campanhas e públicos</h2>
+      <p class="sub">Cada campanha que rodou no período e os públicos (conjuntos de anúncios) dentro dela.</p></div>
+    ${camps.length ? `<div class="camps">${camps.map(c => {
+      const pubs = P.publicos.filter(p => p.campanha_id === c.id);
+      return `<div class="card camp">
+        <div class="eti">Campanha</div>
+        <div class="camp-top"><div class="nm">${esc(c.nome)}${c.status ? `<span class="badge${c.status === "ACTIVE" ? " on" : ""}">${STATUS[c.status] || esc(c.status.toLowerCase())}</span>` : ""}</div></div>
+        ${numeros(c, F && (F.campanhas[c.id] || vazio))}
+        ${pubs.length ? `<div class="pubs">${pubs.map(p => `<div class="pub">
+          <div class="eti">Público</div>
+          <div class="nm">${esc(p.nome)}${p.status ? `<span class="badge${p.status === "ACTIVE" ? " on" : ""}">${STATUS[p.status] || esc(p.status.toLowerCase())}</span>` : ""}</div>
+          ${p.descricao ? `<div class="ds">${esc(p.descricao)}</div>` : ""}
+          ${pubs.length > 1 ? numeros(p, F && (F.publicos[p.id] || vazio)) : ""}
+        </div>`).join("")}</div>` : ""}
+      </div>`; }).join("")}</div>` : `<div class="card empty">Nenhuma campanha gastou no período.</div>`}
+  </section>`;
+}
+
+function formularioSecao(F, a){
   const pct = (a,b) => b ? fmtInt(a*100/b)+"%" : "-";
   const max = F.segmentos.length ? F.segmentos[0].leads : 0;
   return `<section>
@@ -379,6 +464,7 @@ function formularioSecao(F){
       ${tile("Respostas no formulário", fmtInt(F.total), "leads que enviaram o formulário")}
       ${tile("Qualificados", fmtInt(F.qualificados), `${pct(F.qualificados, F.total)} dos leads · disseram sim`, true)}
       ${tile("Não qualificados", fmtInt(F.total - F.qualificados), `${pct(F.total - F.qualificados, F.total)} dos leads · disseram não`)}
+      ${D.custos ? tile("Custo por lead qualificado", custo(a.gasto, F.qualificados), "valor usado ÷ qualificados") : ""}
     </div>
     ${F.segmentos.length ? `<div class="sec-head" style="margin:24px 0 12px"><h2 style="font-size:16px">Por tipo de empresa</h2></div>
     <div class="card segs">${F.segmentos.map(sg => `
@@ -417,7 +503,7 @@ function hotmartSecao(H, P){
   const desde = `${dataBRano(H.inicio)} a ${dataBRano(H.fim)}`;
   return `<section>
     <div class="sec-head"><h2>Vendas: Hotmart x pixel do Meta</h2>
-      <p class="sub">${esc(H.produtos.join(", "))}. O que vendeu de verdade na Hotmart contra o que o pixel contou, ${NOMES_PER[PER] ? NOMES_PER[PER].toLowerCase() : `nos últimos ${PER} dias`}.</p></div>
+      <p class="sub">${esc(H.produtos.join(", "))}. O que vendeu de verdade na Hotmart contra o que o pixel contou, ${nomePer(PER, P).toLowerCase()}.</p></div>
     ${comparacao(P.hotmart, P.atual.compras)}
     <div class="sec-head" style="margin:28px 0 12px"><h2 style="font-size:16px">Desde o início das vendas</h2>
       <p class="sub">${desde}</p></div>
@@ -448,6 +534,8 @@ function googleSecao(G){
 function statsCriativo(c){
   const d = derivadas(c);
   const itens = [
+    ["Valor usado", fmtBRL(c.gasto), D.custos],
+    [`Custo por ${R().um}`, custo(c.gasto, c[K()]), D.custos],
     ["Qualificados", fmtInt(c.qualificados), c.qualificados != null],
     ["Alcance", fmtInt(c.alcance), c.alcance > 0],
     ["CTR", pctOu(d.ctr), c.impressoes > 0],
