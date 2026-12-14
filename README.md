@@ -63,7 +63,7 @@ https://carlos-primo.github.io/c2pro-dashboards/vendas/<cliente>/
 | Cliente | Link |
 |---|---|
 | Ordus System (acompanhamento: todas as campanhas, por funil; ontem, 3, 7, 14 e 30 dias) | https://carlos-primo.github.io/c2pro-dashboards/vendas/ordus/ |
-| Vita Hair (Débora Maciel): dashboard único desde 24/11/2026, com abas Teste EletroFísico, Black (vendas e captação), Perpétuo, Caminhada Juntas e Origem dos leads; leads, vendas reais da Hotmart por aba e por produto | https://carlos-primo.github.io/c2pro-dashboards/vendas/vita-hair/ |
+| Vita Hair (Débora Maciel): dashboard único desde 24/11/2026, com abas Aula Raiz da Queda (captação, desde 14/12/2026), Teste EletroFísico, Cabelo de Princesa, Perpétuo e Caminhada Juntas; leads, vendas reais da Hotmart por aba e por produto. A Black saiu em 14/12/2026 (`excluir` no config; o config antigo está no histórico do Git) | https://carlos-primo.github.io/c2pro-dashboards/vendas/vita-hair/ |
 | Rocha Mazzo Advogados (Raio-X da MP 1.376) | https://carlos-primo.github.io/c2pro-dashboards/vendas/rocha-mazzo/ |
 | BJJ Protech (tráfego completo: abas por tipo, Google e distribuição; com senha) | https://carlos-primo.github.io/c2pro-dashboards/vendas/bjj-protech/ |
 | Wescley Lima (perpétuo: funil VSL, vendas reais da Kiwify; ontem, 3, 7, 14, 30 dias e este mês) | https://carlos-primo.github.io/c2pro-dashboards/vendas/wescley/ |

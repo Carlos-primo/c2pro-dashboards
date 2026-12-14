@@ -1,11 +1,16 @@
 {
   "nome": "Vita Hair",
-  "subtitulo": "Tráfego pago: Black, Teste EletroFísico e perpétuo",
+  "subtitulo": "Tráfego pago: Aula Raiz da Queda, Teste EletroFísico e perpétuo",
   "conta_anuncio": "act_1320774509162020",
   "criativos_gasto_minimo": 5,
   "so_dados": true,
   "filtros_extra": [
     "CAPTACAO"
+  ],
+  "excluir": [
+    "CAPTACAO_BLACK",
+    "VENDAS_BLACK26",
+    "BLACK26_MISTO_NOV26_DOWNSELL"
   ],
   "leads": true,
   "mes_atual": true,
@@ -13,6 +18,14 @@
     14
   ],
   "paginas": [
+    {
+      "nome": "Aula Raiz da Queda: captação",
+      "contem": [
+        "CAPTACAO",
+        "RAIZ_DA_QUEDA"
+      ],
+      "resultado": "leads"
+    },
     {
       "nome": "Teste EletroFísico",
       "contem": [
@@ -23,23 +36,6 @@
       ]
     },
     {
-      "nome": "Black: vendas",
-      "contem": [
-        "VENDAS",
-        "BLACK"
-      ],
-      "hotmart": [
-        "8879726"
-      ]
-    },
-    {
-      "nome": "Black: captação",
-      "contem": [
-        "CAPTACAO"
-      ],
-      "resultado": "leads"
-    },
-    {
       "nome": "Cabelo de Princesa",
       "contem": [
         "CABELO_DE_PRINCESA"
@@ -48,10 +44,30 @@
         "9057824"
       ],
       "subpaginas": [
-        {"nome": "R$ 9,90", "conjunto": "PG_9_90", "preco": 9.90, "url": "https://deboramaciel.com.br/cabelo-de-princesa-9-90/"},
-        {"nome": "R$ 37,90", "conjunto": "PG_37_90", "preco": 37.90, "url": "https://deboramaciel.com.br/cabelo-de-princesa-37-90/"},
-        {"nome": "R$ 47,90", "conjunto": "PG_47_90", "preco": 47.90, "url": "https://deboramaciel.com.br/cabelo-de-princesa-47-90/"},
-        {"nome": "R$ 97,90", "conjunto": "PG_97_90", "preco": 97.90, "url": "https://deboramaciel.com.br/cabelo-de-princesa-97-90/"}
+        {
+          "nome": "R$ 9,90",
+          "conjunto": "PG_9_90",
+          "preco": 9.9,
+          "url": "https://deboramaciel.com.br/cabelo-de-princesa-9-90/"
+        },
+        {
+          "nome": "R$ 37,90",
+          "conjunto": "PG_37_90",
+          "preco": 37.9,
+          "url": "https://deboramaciel.com.br/cabelo-de-princesa-37-90/"
+        },
+        {
+          "nome": "R$ 47,90",
+          "conjunto": "PG_47_90",
+          "preco": 47.9,
+          "url": "https://deboramaciel.com.br/cabelo-de-princesa-47-90/"
+        },
+        {
+          "nome": "R$ 97,90",
+          "conjunto": "PG_97_90",
+          "preco": 97.9,
+          "url": "https://deboramaciel.com.br/cabelo-de-princesa-97-90/"
+        }
       ]
     },
     {
@@ -76,7 +92,6 @@
   ],
   "hotmart": {
     "produtos": {
-      "8879726": "Pacote Vitalício (Black)",
       "8692475": "Teste EletroFísico",
       "9057824": "Cabelo de Princesa",
       "8427381": "Mapa do Fio",
@@ -86,25 +101,5 @@
       "8744035": "Mapa das Toxinas",
       "8692453": "Mapa do Prato"
     }
-  },
-  "acumulado": {
-    "nome": "Black",
-    "inicio": "2026-10-27",
-    "produtos": [
-      "8879726"
-    ],
-    "campanhas": {
-      "contem": [
-        "BLACK"
-      ],
-      "sem": [
-        "ELETROFISICO"
-      ]
-    }
-  },
-  "origem_leads": {
-    "planilha": "1f7KuIj_I_FAH5STkMV5wjOaGVFdd94djZlBOiK1ptUQ",
-    "gid": "0",
-    "resumo": "origem.json"
   }
 }
