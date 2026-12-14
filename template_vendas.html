@@ -351,7 +351,17 @@ const TAXAS = [
 // Funil de captação (abas com "resultado": "leads" no config): termina no cadastro.
 const ETAPAS_LEAD = [ETAPAS[0], ETAPAS[1], ETAPAS[2],
   {k:"leads", nome:"Leads", desc:"Quem se cadastrou", custo:"Custo por lead", cv:m => m.cpl}];
-const TAXAS_LEAD = [TAXAS[0], TAXAS[1], {k:"tx_lead", nome:"Página para lead", formula:"leads ÷ visitas"}];
+const TAXAS_LEAD = [TAXAS[0], {k:"connect", nome:"Taxa de carregamento", formula:"visitas ÷ cliques"},
+  {k:"tx_lead", nome:"Conversão da página", formula:"leads ÷ visitas"}];
+// Aba de captação (Vita Hair, 14/12/2026, pedido do Carlos): sem nenhuma métrica de venda.
+let LEAD = false;
+const ORDENS_CAPTACAO = {
+  cpl:  {label:"Custo por lead", val:m => m.cpl,     melhor:"menor"},
+  lead: {label:"Leads",          val:m => m.leads,   melhor:"maior"},
+  ctr:  {label:"CTR",            val:m => m.ctr,     melhor:"maior"},
+  conv: {label:"Conversão da página", val:m => m.tx_lead, melhor:"maior"},
+};
+const ordensAtivas = () => LEAD ? ORDENS_CAPTACAO : ORDENS;
 
 function forma(i, n){
   // Trapézio: cada etapa começa na largura em que a anterior terminou.
@@ -389,11 +399,7 @@ function funil(a, b, lead){
       <div class="chip${pior && pior.i === i ? " pior" : ""}">${ICO_DOWN}<span class="k">${t.nome}</span><b>${pctOu(a[t.k])}</b>${deltaPP(a[t.k], b[t.k])}</div>
       <div class="nota">${D.so_dados ? "" : `${t.formula}<br>`}antes: ${pctOu(b[t.k])}</div></div>`;
   });
-  html += lead ? `<div class="fn-rodape">
-      <div>Compras: <b>${fmtInt(a.compras)}</b></div>
-      <div>Faturamento: <b>${fmtMoeda(a.faturamento)}</b></div>
-      <div>ROAS: <b>${a.roas == null ? "-" : fmtX(a.roas)}</b></div>
-    </div>` : `<div class="fn-rodape">
+  html += lead ? "" : `<div class="fn-rodape">
       <div>Da visita à compra: <b>${pctOu(a.tx_total)}</b></div>
       <div>Faturamento: <b>${fmtMoeda(a.faturamento)}</b></div>
       <div>ROAS: <b>${a.roas == null ? "-" : fmtX(a.roas)}</b></div>
@@ -445,6 +451,8 @@ function desenhar(){
   const aba = ABAS.find(x => x.k === ABA), pg = aba.pagina;
   const geral = ABA === "geral", google = ABA === "google", dist = ABA === "distribuicao", org = ABA === "origem";
   const ehLead = !!pg && (D.paginas_leads || []).includes(pg);
+  LEAD = ehLead;
+  if (!ordensAtivas()[ORDEM]) ORDEM = LEAD ? "cpl" : "cpa";
   const P0 = D.periodos[PER];
   // Filtro quente/frio: só na aba Geral, e só quando o gerador achou campanhas com Q (quente) ou ASP/F (frio) no nome.
   const segs = geral ? Object.keys(P0.segmentos || {}) : [];
@@ -520,14 +528,17 @@ function desenhar(){
   <section>
     ${rp ? `<div class="sec-head"><div><h2>Tráfego</h2><p class="sub">O que o pixel da Meta atribuiu aos anúncios.</p></div></div>` : ""}
     <div class="tiles">
-      ${ehLead ? tile("Custo por lead", moedaOu(a.cpl), delta(a.cpl,b.cpl,"desce"), `${fmtInt(a.leads)} leads`, true) + tile("Leads", fmtInt(a.leads), delta(a.leads,b.leads,"sobe")) : ""}
-      ${tile(rp ? "Custo por compra (pixel)" : "Custo por compra", moedaOu(a.cpa), delta(a.cpa,b.cpa,"desce"), `${fmtInt(a.compras)} compras`, !ehLead && !rp)}
+      ${ehLead ? tile("Custo por lead", moedaOu(a.cpl), delta(a.cpl,b.cpl,"desce"), `${fmtInt(a.leads)} leads`, true)
+        + tile("Investimento", fmtMoeda(a.gasto), delta(a.gasto,b.gasto,null))
+        + tile("Taxa de carregamento", pctOu(a.connect), deltaPP(a.connect,b.connect), D.so_dados ? "" : "visitas ÷ cliques no link")
+        + tile("Conversão da página", pctOu(a.tx_lead), deltaPP(a.tx_lead,b.tx_lead), D.so_dados ? "" : "leads ÷ visitas à página") : `
+      ${tile(rp ? "Custo por compra (pixel)" : "Custo por compra", moedaOu(a.cpa), delta(a.cpa,b.cpa,"desce"), `${fmtInt(a.compras)} compras`, !rp)}
       ${tile(rp ? "Compras no pixel" : "Compras", fmtInt(a.compras), delta(a.compras,b.compras,"sobe"))}
       ${rp ? "" : tile("Investimento", fmtMoeda(a.gasto), delta(a.gasto,b.gasto,null))}
       ${tile(rp ? "Faturamento no pixel" : "Faturamento", fmtMoeda(a.faturamento), delta(a.faturamento,b.faturamento,"sobe"))}
       ${tile(rp ? "ROAS do tráfego" : "ROAS", a.roas==null?"-":fmtX(a.roas), delta(a.roas,b.roas,"sobe"), D.so_dados ? "" : rp ? "faturamento do pixel ÷ investimento" : "faturamento ÷ investimento")}
       ${tile("Ticket médio", moedaOu(a.ticket), delta(a.ticket,b.ticket,"sobe"))}
-      ${D.leads && !ehLead && (a.leads || b.leads) ? tile("Leads", fmtInt(a.leads), delta(a.leads,b.leads,"sobe")) + tile("Custo por lead", moedaOu(a.cpl), delta(a.cpl,b.cpl,"desce")) : ""}
+      ${D.leads && (a.leads || b.leads) ? tile("Leads", fmtInt(a.leads), delta(a.leads,b.leads,"sobe")) + tile("Custo por lead", moedaOu(a.cpl), delta(a.cpl,b.cpl,"desce")) : ""}`}
     </div>
   </section>
 
@@ -559,7 +570,7 @@ function desenhar(){
 
   <section>
     <div class="sec-head"><div><h2>Dia a dia</h2><p class="sub">Últimos 30 dias, independente do período selecionado.</p></div></div>
-    <div class="charts">
+    ${ehLead ? diaADiaLeads(DD) : `<div class="charts">
       <div class="card chart"><h3>Compras por dia</h3>
         <div class="tot">Total: ${fmtInt(DD.reduce((s,d)=>s+d.compras,0))} compras</div><svg id="c-compras"></svg></div>
       ${comPl ? `<div class="card chart"><h3>Vendas na ${PF} por dia</h3>
@@ -575,12 +586,12 @@ function desenhar(){
         <tbody>${DD.slice().reverse().map(d => `<tr><td class="dia">${dataBRano(d.data)}</td><td>${fmtMoeda(d.gasto)}</td>
           <td>${moedaOu(d.cpm)}</td><td>${pctOu(d.ctr)}</td><td>${pctOu(d.connect)}</td><td>${pctOu(d.tx_checkout)}</td>
           <td>${pctOu(d.tx_compra)}</td><td>${fmtInt(d.checkouts)}</td><td>${fmtInt(d.compras)}</td><td class="${d.compras?"hl":""}">${moedaOu(d.cpa)}</td>${comPl ? `<td>${fmtInt(d.pl_vendas)}</td><td>${fmtMoeda(d.pl_faturamento)}</td><td class="${roasCls(div(d.pl_faturamento, d.gasto))}">${fmtRoas(div(d.pl_faturamento, d.gasto))}</td>` : ""}</tr>`).join("")}</tbody>
-      </table></div></details>
+      </table></div></details>`}
   </section>
 
   <section>
     <div class="sec-head"><div><h2>Campanhas</h2><p class="sub">${pg ? `Campanhas de ${esc(pg)}` : "Campanhas de vendas"} com investimento no período.</p></div></div>
-    ${tabelaCampanhas(P.campanhas)}
+    ${ehLead ? tabelaCampanhasLead(P.campanhas) : tabelaCampanhas(P.campanhas)}
   </section>
 
   ${D.atletas && (pg ? abaDosAtletas(pg) : !D.paginas) ? secaoAtletas() : ""}
@@ -589,17 +600,19 @@ function desenhar(){
     <div class="sec-head">
       <div><h2>Criativos</h2><p class="sub">Anúncios com pelo menos ${fmtMoeda(D.gasto_minimo_criativo)} investidos, do melhor para o pior.</p></div>
       <div class="pills" role="group" aria-label="Ordenar criativos por">
-        ${Object.entries(ORDENS).map(([k,o]) => `<button data-o="${k}" aria-pressed="${ORDEM===k}">${o.label}</button>`).join("")}
+        ${Object.entries(ordensAtivas()).map(([k,o]) => `<button data-o="${k}" aria-pressed="${ORDEM===k}">${o.label}</button>`).join("")}
       </div>
     </div>
     ${criativos(P.anuncios)}
   </section>
 
   <footer>
-    <div class="defs"><b>CPM:</b> investimento ÷ impressões × 1.000. <b>CTR:</b> cliques no link ÷ impressões.
+    ${ehLead ? `<div class="defs"><b>CPM:</b> investimento ÷ impressões × 1.000. <b>CTR:</b> cliques no link ÷ impressões.
+      <b>Taxa de carregamento:</b> visitas à página ÷ cliques no link (quanto do clique vira visita de verdade).
+      <b>Conversão da página:</b> leads ÷ visitas à página. <b>Custo por lead:</b> investimento ÷ leads. <b>p.p.:</b> pontos percentuais em relação ao período anterior.</div>` : `<div class="defs"><b>CPM:</b> investimento ÷ impressões × 1.000. <b>CTR:</b> cliques no link ÷ impressões.
       <b>Connect rate:</b> visitas à página ÷ cliques no link (quanto do clique vira visita de verdade).
       <b>Página para checkout:</b> checkouts iniciados ÷ visitas. <b>Checkout para compra:</b> compras ÷ checkouts iniciados.
-      <b>ROAS${D.roas_principal ? " do tráfego" : ""}:</b> faturamento registrado pelo pixel ÷ investimento.${D.roas_principal ? ` <b>ROAS principal:</b> faturamento na ${esc(D.hotmart.fonte)} no período, de qualquer origem (anúncio, orgânico, base), ÷ investimento das campanhas de vendas deste dashboard. É o resultado do negócio, independente de o pixel ter registrado a venda.` : ""} <b>p.p.:</b> pontos percentuais em relação ao período anterior.</div>
+      <b>ROAS${D.roas_principal ? " do tráfego" : ""}:</b> faturamento registrado pelo pixel ÷ investimento.${D.roas_principal ? ` <b>ROAS principal:</b> faturamento na ${esc(D.hotmart.fonte)} no período, de qualquer origem (anúncio, orgânico, base), ÷ investimento das campanhas de vendas deste dashboard. É o resultado do negócio, independente de o pixel ter registrado a venda.` : ""} <b>p.p.:</b> pontos percentuais em relação ao período anterior.</div>`}
     ${D.hotmart && D.hotmart.fonte === "Kiwify" ? `<div class="explica" style="margin-top:12px"><b>Vendas na Kiwify:</b> vendas pagas de ${D.hotmart.todos_produtos ? "todos os produtos da conta Kiwify" : esc(D.hotmart.produtos.join(", "))}, pela data da compra, direto da API da Kiwify${D.hotmart.planos && D.hotmart.planos.length ? `, só dos checkouts para onde os anúncios levam (${esc(D.hotmart.planos.join(", "))})` : D.hotmart.excluir_planos && D.hotmart.excluir_planos.length ? `, sem os planos de renovação (${esc(D.hotmart.excluir_planos.join(", "))})` : ""}. Faturamento líquido, já sem a taxa da Kiwify. Quem chega nesses checkouts sem ser pelo anúncio (orgânico, link direto) também conta, porque a página não repassa a origem ao checkout. Reembolsos e chargebacks ficam fora.</div>` : D.hotmart ? `<div class="explica" style="margin-top:12px"><b>Vendas na Hotmart:</b> vendas aprovadas e concluídas de ${esc(D.hotmart.produtos.join(", "))}, pela data de aprovação, direto da API da Hotmart. Entram vendas de qualquer origem (anúncio, orgânico, link direto), por isso o custo por venda e o ROAS reais usam o investimento das campanhas contra todas as vendas. Reembolsos e chargebacks ficam fora.</div>` : ""}
     ${D.faturamento_real ? `<div class="explica" style="margin-top:12px"><b>Faturamento real:</b> o que entrou de verdade no ${esc(D.faturamento_real.fonte)}, de qualquer origem (anúncio, orgânico, base, renovação): cobranças pagas, no dia em que o cliente pagou (no cartão, o dia da aprovação). Parcelas da mesma venda contam como uma venda. No cartão parcelado a venda inteira conta no dia da compra; no boleto parcelado, cada parcela conta quando é paga. Estornos e chargebacks ficam fora. Por isso fica ao lado do que as plataformas contam, sem dividir por campanha. A Meta e o Google podem contar a mesma venda quando a pessoa vê o anúncio num e compra pelo outro.</div>` : ""}
     <div class="explica" style="margin-top:12px">Dados puxados direto da API da Meta, só campanhas com ${(D.filtros || [D.filtro]).map(f => `"${esc(f)}"`).join(" ou ")} no nome. ${D.leads ? "Leads, c" : "C"}ompras e faturamento são os que o pixel da Meta registrou e podem diferir da plataforma de pagamento. Atualiza sozinho todo dia às 2h. O dia de hoje não entra, os períodos terminam ontem.</div>
@@ -607,9 +620,9 @@ function desenhar(){
   </div>`;
 
   ligarEventos();
-  graficoBarras(document.getElementById("c-compras"), DD.map(d => ({x:d.data, y:d.compras, g:d.gasto})),
+  if (!ehLead) graficoBarras(document.getElementById("c-compras"), DD.map(d => ({x:d.data, y:d.compras, g:d.gasto})),
     p => `<b>${dataBRano(p.x)}</b><br>Compras: ${fmtInt(p.y)}<br>Investimento: ${fmtMoeda(p.g)}<br>Custo por compra: ${moedaOu(div(p.g,p.y))}`);
-  graficoBarras(document.getElementById("c-checkouts"), DD.map(d => ({x:d.data, y:d.checkouts, c:d.compras})),
+  if (!ehLead) graficoBarras(document.getElementById("c-checkouts"), DD.map(d => ({x:d.data, y:d.checkouts, c:d.compras})),
     p => `<b>${dataBRano(p.x)}</b><br>Checkouts: ${fmtInt(p.y)}<br>Checkout para compra: ${pctOu(div(p.c*100,p.y))}`);
   const cp = document.getElementById("c-plataforma");
   if (cp) graficoBarras(cp, DD.map(d => ({x:d.data, y:d.pl_vendas||0, f:d.pl_faturamento||0, g:d.gasto, c:d.compras})),
@@ -1107,6 +1120,7 @@ function miniFunil(m){
 
 function cardAnuncio(ad, pos){
   const m = derivadas(ad);
+  if (LEAD) return cardAnuncioLead(ad, pos, m);
   const link = ad.instagram || ad.previa;
   const img = ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
   const thumb = link ? `<a class="thumb" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Abrir criativo">${img}<span class="rank">${pos}</span></a>`
@@ -1127,10 +1141,56 @@ function cardAnuncio(ad, pos){
     </div></div></div>`;
 }
 
+// ---------- aba de captação: só métricas de lead ----------
+function diaADiaLeads(DD){
+  return `<div class="charts"><div class="card chart"><h3>Leads por dia</h3>
+      <div class="tot">Total: ${fmtInt(DD.reduce((s,d)=>s+(d.leads||0),0))} leads</div><svg id="c-leads"></svg></div></div>
+    <details><summary>Ver o funil de cada dia em tabela</summary>
+      <div class="card tbl-wrap" style="margin-top:12px"><table>
+        <thead><tr><th>Dia</th><th>Investimento</th><th>CPM</th><th>CTR</th><th>Taxa de carregamento</th><th>Conversão da página</th><th>Leads</th><th>Custo por lead</th></tr></thead>
+        <tbody>${DD.slice().reverse().map(d => `<tr><td class="dia">${dataBRano(d.data)}</td><td>${fmtMoeda(d.gasto)}</td>
+          <td>${moedaOu(d.cpm)}</td><td>${pctOu(d.ctr)}</td><td>${pctOu(d.connect)}</td><td>${pctOu(d.tx_lead)}</td>
+          <td>${fmtInt(d.leads||0)}</td><td class="${d.leads?"hl":""}">${moedaOu(d.cpl)}</td></tr>`).join("")}</tbody>
+      </table></div></details>`;
+}
+
+function tabelaCampanhasLead(lista){
+  if (!lista.length) return `<div class="card empty">Nenhuma campanha com investimento no período.</div>`;
+  return `<div class="card tbl-wrap"><table>
+    <thead><tr><th>Campanha</th><th>Investimento</th><th>CPM</th><th>CTR</th><th>Taxa de carregamento</th><th>Conversão da página</th><th>Leads</th><th>Custo por lead</th></tr></thead>
+    <tbody>${lista.map(c => { const m = derivadas(c);
+      return `<tr><td>${esc(c.nome)}${statusBadge(c.status)}</td><td>${fmtMoeda(m.gasto)}</td><td>${moedaOu(m.cpm)}</td>
+        <td>${pctOu(m.ctr)}</td><td>${pctOu(m.connect)}</td><td>${pctOu(m.tx_lead)}</td><td>${fmtInt(m.leads||0)}</td>
+        <td class="hl">${moedaOu(m.cpl)}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+
+function cardAnuncioLead(ad, pos, m){
+  const link = ad.instagram || ad.previa;
+  const img = ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+  const thumb = link ? `<a class="thumb" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Abrir criativo">${img}<span class="rank">${pos}</span></a>`
+                     : `<div class="thumb">${img}<span class="rank">${pos}</span></div>`;
+  const kpi = (k, lbl, v) => `<div class="${ORDEM===k?"sel":""}">${lbl}<b>${v}</b></div>`;
+  const tx = [["CTR", m.ctr, 10], ["Carregamento", m.connect, 100], ["Conversão", m.tx_lead, 100]];
+  return `<div class="card ad">${thumb}<div>
+    <div class="nm">${esc(ad.nome)}${statusBadge(ad.status)}</div><div class="cp">${esc(ad.campanha)}</div>
+    <div class="kpis">
+      ${kpi("cpl","Custo por lead",moedaOu(m.cpl))}${kpi("lead","Leads",fmtInt(m.leads||0))}
+      ${kpi("ctr","CTR",pctOu(m.ctr))}${kpi("conv","Conversão da página",pctOu(m.tx_lead))}
+      ${kpi("","Investido",fmtMoeda(m.gasto))}
+      <div class="mini">
+        <div class="mini-bar">${tx.map(([,v,max]) => `<i style="--w:${v==null?0:Math.min(100, v/max*100)}%"></i>`).join("")}</div>
+        <div class="mini-lbl">${tx.map(([k,v]) => `<span>${k}<br>${pctOu(v)}</span>`).join("")}</div></div>
+    </div>
+    <div class="links">
+      ${ad.instagram ? `<a class="lnk" href="${esc(ad.instagram)}" target="_blank" rel="noopener">${ICO_IG}Ver no Instagram</a>` : ""}
+      ${ad.previa ? `<a class="lnk" href="${esc(ad.previa)}" target="_blank" rel="noopener">${ICO_EYE}Prévia do anúncio</a>` : ""}
+    </div></div></div>`;
+}
+
 function criativos(lista){
   const elegiveis = lista.filter(a => a.gasto >= D.gasto_minimo_criativo);
   if (!elegiveis.length) return `<div class="card empty">Nenhum anúncio atingiu o investimento mínimo no período.</div>`;
-  const o = ORDENS[ORDEM];
+  const o = ordensAtivas()[ORDEM] || ordensAtivas()[LEAD ? "cpl" : "cpa"];
   const chave = a => { const v = o.val(derivadas(a)); return v == null ? (o.melhor === "menor" ? Infinity : -Infinity) : v; };
   const ord = elegiveis.slice().sort((x,y) => (o.melhor === "menor" ? chave(x) - chave(y) : chave(y) - chave(x)) || y.gasto - x.gasto);
   return `<div class="ads">${ord.map((a,i) => cardAnuncio(a, i+1)).join("")}</div>`;
