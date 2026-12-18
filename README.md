@@ -301,6 +301,7 @@ imagens em `img/`, e o workflow só copia a pasta pro site. Setas ou toque pra n
 | Histórico e Black, Débora Maciel, 29/10/2026 (com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/apresentacoes/debora-historico-black/ |
 | Estratégia de novembro, BJJ Protech (Rodrigo Goedert), 02/11/2026 (com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/apresentacoes/bjj-protech-estrategia-nov26/ |
 | Call quinzenal, BJJ Protech (Rodrigo Goedert), 13/11/2026 (com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/apresentacoes/bjj-protech-quinzenal-13nov/ |
+| Call de 18/12/2026, BJJ Protech (Rodrigo Goedert): meta de dezembro, oferta de virada e janeiro (com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/apresentacoes/bjj-protech-call-18dez/ |
 
 ## Dashboards do Google Ads
 
