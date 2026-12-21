@@ -1,0 +1,321 @@
+/* C2Pro Design System — generated from tokens.json */
+:root, [data-theme="default"] {
+  --c2-black: #05070a;
+  --c2-ink-900: #080b10;
+  --c2-ink-850: #0a0e14;
+  --c2-ink-800: #0d1219;
+  --c2-ink-700: #111823;
+  --c2-ink-600: #18202c;
+  --c2-ink-500: #222c3a;
+  --c2-ink-400: #313d4d;
+  --c2-ink-300: #4b5768;
+  --c2-ink-200: #6b788a;
+  --c2-ink-100: #9aa6b6;
+  --c2-ink-050: #c9d2dd;
+  --c2-white: #f2f6fa;
+  --c2-cyan-050: #e6feff;
+  --c2-cyan-100: #b3f7ff;
+  --c2-cyan-200: #7df0ff;
+  --c2-cyan-300: #37e6ff;
+  --c2-cyan-400: #00d8f5;
+  --c2-cyan-500: #00c2dd;
+  --c2-cyan-600: #009db5;
+  --c2-cyan-700: #00758a;
+  --c2-cyan-800: #004c5b;
+  --c2-cyan-900: #022b35;
+  --c2-blue-200: #8cb6ee;
+  --c2-blue-300: #5895e6;
+  --c2-blue-400: #2a74d6;
+  --c2-blue-500: #004aad;
+  --c2-blue-600: #003d8f;
+  --c2-blue-700: #002d6b;
+  --c2-blue-900: #001f4d;
+  --c2-blue-950: #00132e;
+  --c2-green-400: #34e39b;
+  --c2-green-500: #23d18b;
+  --c2-green-700: #0d6b47;
+  --c2-amber-400: #ffc247;
+  --c2-amber-500: #ffb020;
+  --c2-amber-700: #7a5000;
+  --c2-red-400: #ff6b79;
+  --c2-red-500: #ff4d5e;
+  --c2-red-700: #7d1522;
+  --bg-app: var(--c2-black);
+  --bg-deep: #030507;
+  --surface-1: rgba(255,255,255,.028);
+  --surface-2: rgba(255,255,255,.048);
+  --surface-3: rgba(255,255,255,.072);
+  --surface-solid: var(--c2-ink-850);
+  --surface-inset: rgba(0,0,0,.35);
+  --border-subtle: rgba(255,255,255,.07);
+  --border-default: rgba(255,255,255,.12);
+  --border-strong: rgba(255,255,255,.2);
+  --border-accent: rgba(0,216,245,.45);
+  --text-strong: var(--c2-white);
+  --text-body: var(--c2-ink-050);
+  --text-muted: var(--c2-ink-100);
+  --text-faint: var(--c2-ink-200);
+  --text-accent: var(--c2-cyan-300);
+  --text-on-accent: #00171c;
+  --text-link: var(--c2-cyan-300);
+  --text-link-hover: var(--c2-cyan-100);
+  --accent: var(--c2-cyan-400);
+  --accent-hover: var(--c2-cyan-300);
+  --accent-press: var(--c2-cyan-500);
+  --accent-soft: rgba(0,216,245,.12);
+  --accent-soft-hover: rgba(0,216,245,.2);
+  --brand-blue: var(--c2-blue-500);
+  --brand-blue-soft: rgba(0,74,173,.22);
+  --data-positive: var(--c2-green-500);
+  --data-negative: var(--c2-red-500);
+  --data-attention: var(--c2-amber-500);
+  --sh-0: none;
+  --sh-1: 0 1px 2px rgba(0,0,0,.5);
+  --sh-2: 0 4px 16px -4px rgba(0,0,0,.6);
+  --sh-3: 0 12px 32px -8px rgba(0,0,0,.7);
+  --sh-4: 0 28px 64px -16px rgba(0,0,0,.8);
+  --sh-inner-top: inset 0 1px 0 rgba(255,255,255,.08);
+  --sh-inner-ring: inset 0 0 0 1px rgba(255,255,255,.06);
+  --glow-xs: 0 0 0 1px rgba(0,216,245,.25),0 0 10px -2px rgba(0,216,245,.35);
+  --glow-sm: 0 0 12px -2px rgba(0,216,245,.45),0 0 2px rgba(0,216,245,.5);
+  --glow-md: 0 0 24px -4px rgba(0,216,245,.5),0 0 60px -12px rgba(0,216,245,.3);
+  --glow-lg: 0 0 40px -6px rgba(0,216,245,.55),0 0 120px -20px rgba(0,216,245,.35);
+  --glow-blue: 0 0 32px -6px rgba(0,74,173,.7),0 0 90px -20px rgba(42,116,214,.4);
+  --glow-positive: 0 0 18px -4px rgba(35,209,139,.5);
+  --glow-negative: 0 0 18px -4px rgba(255,77,94,.5);
+  --elev-card: 0 12px 32px -8px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.06);
+  --elev-card-hover: 0 28px 64px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08),0 0 28px -10px rgba(0,216,245,.4);
+  --elev-modal: 0 28px 64px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08);
+}
+:root {
+  --sp-0: 0;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 48px;
+  --sp-10: 64px;
+  --sp-11: 80px;
+  --sp-12: 96px;
+  --sp-13: 128px;
+  --sp-14: 160px;
+  --gutter: 24px;
+  --gap-card: 20px;
+  --gap-grid: 20px;
+  --pad-card: 24px;
+  --pad-card-sm: 16px;
+  --pad-panel: 32px;
+  --max-content: 1200px;
+  --max-wide: 1400px;
+  --hit-min: 44px;
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-2xl: 28px;
+  --r-3xl: 36px;
+  --r-pill: 999px;
+  --r-circle: 50%;
+  --r-control: 12px;
+  --r-field: 12px;
+  --dur-instant: 1ms;
+  --dur-fast: 1ms;
+  --dur-base: 1ms;
+  --dur-slow: 1ms;
+  --dur-slower: 1ms;
+  --dur-ambient: 6s;
+  --ease-out: cubic-bezier(.22,1,.36,1);
+  --ease-in-out: cubic-bezier(.65,0,.35,1);
+  --ease-entrance: cubic-bezier(.16,1,.3,1);
+  --ease-exit: cubic-bezier(.5,0,.75,0);
+  --ease-spring: cubic-bezier(.34,1.42,.64,1);
+  --surface-card: linear-gradient(180deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,.018) 100%);
+  --grad-signal: linear-gradient(135deg,#37e6ff 0%,#004aad 100%);
+  --grad-halo: radial-gradient(60% 60% at 50% 0%,rgba(0,216,245,.22) 0%,rgba(0,74,173,.10) 45%,rgba(0,0,0,0) 100%);
+  --grad-hairline: linear-gradient(90deg,rgba(0,216,245,0) 0%,rgba(0,216,245,.75) 50%,rgba(0,216,245,0) 100%);
+  --grad-protect: linear-gradient(180deg,rgba(5,7,10,0) 0%,rgba(5,7,10,.72) 55%,#05070a 100%);
+  --grad-ink: linear-gradient(180deg,#f2f6fa 0%,#9aa6b6 100%);
+  --fs-display-1: clamp(44px,6vw,84px);
+  --fs-display-2: clamp(36px,4.6vw,64px);
+  --fs-h1: clamp(30px,3.4vw,48px);
+  --fs-h2: clamp(24px,2.4vw,34px);
+  --fs-metric-xl: clamp(40px,5vw,68px);
+  --max-prose: 64ch;
+  --r-chip: 999px;
+  --r-card: 18px;
+  --r-panel: 28px;
+  --r-modal: 24px;
+  --glow-text: 0 0 18px rgba(0,216,245,.45);
+  --glow-text-strong: 0 0 8px rgba(0,216,245,.6),0 0 28px rgba(0,216,245,.4);
+  --blur-glass: blur(18px) saturate(1.2);
+  --blur-soft: blur(28px);
+  --t-card: transform 1ms cubic-bezier(.22,1,.36,1),box-shadow 1ms cubic-bezier(.22,1,.36,1),border-color 1ms cubic-bezier(.22,1,.36,1);
+  --t-reveal: opacity 1ms cubic-bezier(.16,1,.3,1),transform 1ms cubic-bezier(.16,1,.3,1);
+  --lift-hover: -2px;
+  --lift-card: -4px;
+  --press-scale: .975;
+  --lh-tight: 1.04;
+  --lh-snug: 1.16;
+  --lh-heading: 1.24;
+  --lh-loose: 1.7;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-black: 800;
+  --font-sans: "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono: "JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --font-display: "Inter",system-ui,sans-serif;
+  --font-type-h3: 600 22px/1.24 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-type-body: 400 15px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-type-label: 500 13.5px/1.3 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-type-eyebrow: 600 11px/1.2 "JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --font-type-metric: 600 22px/1.1 "JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --text-fs-h3: 400 22px/1.4 var(--font-sans);
+  --text-fs-h4: 400 18px/1.4 var(--font-sans);
+  --text-fs-body-lg: 400 17px/1.4 var(--font-sans);
+  --text-fs-body: 400 15px/1.55 var(--font-sans);
+  --text-fs-body-sm: 400 13.5px/1.4 var(--font-sans);
+  --text-fs-caption: 400 12px/1.4 var(--font-sans);
+  --text-fs-micro: 400 11px/1.4 var(--font-sans);
+  --text-fs-metric-lg: 400 32px/1.4 var(--font-sans);
+  --text-fs-metric: 400 22px/1.4 var(--font-sans);
+  --text-fs-metric-sm: 400 15px/1.4 var(--font-sans);
+  --text-tr-display: 400 -0.035em/1.4 var(--font-sans);
+  --text-tr-heading: 400 -0.022em/1.4 var(--font-sans);
+  --text-tr-body: 400 -0.008em/1.4 var(--font-sans);
+  --text-tr-mono: 400 -0.01em/1.4 var(--font-sans);
+  --text-tr-eyebrow: 400 0.14em/1.4 var(--font-sans);
+  --text-tr-label: 400 0.04em/1.4 var(--font-sans);
+}
+.fs-h3 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-h4 {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-body-lg {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-body-sm {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-micro {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-metric-lg {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-metric {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.fs-metric-sm {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tr-display {
+  font-family: var(--font-sans);
+  font-size: -0.035em;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tr-heading {
+  font-family: var(--font-sans);
+  font-size: -0.022em;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tr-body {
+  font-family: var(--font-sans);
+  font-size: -0.008em;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tr-mono {
+  font-family: var(--font-sans);
+  font-size: -0.01em;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tr-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.14em;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tr-label {
+  font-family: var(--font-sans);
+  font-size: 0.04em;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Card de status e hover em todo elemento (adicionado em 14/10/2026, ver design-guide.md) */
+:root {
+  --status-critical-fill: linear-gradient(180deg,rgba(255,77,94,.17),rgba(255,77,94,.05));
+  --status-critical-border: rgba(255,77,94,.45);
+  --status-critical-border-hover: rgba(255,77,94,.75);
+  --glow-critical: 0 0 30px -8px rgba(255,77,94,.45);
+  --status-attention-fill: linear-gradient(180deg,rgba(255,176,32,.13),rgba(255,176,32,.035));
+  --status-attention-border: rgba(255,176,32,.38);
+  --status-attention-border-hover: rgba(255,176,32,.65);
+  --glow-attention: 0 0 30px -8px rgba(255,176,32,.38);
+  --t-hover: transform 160ms cubic-bezier(.2,.7,.2,1),box-shadow 160ms cubic-bezier(.2,.7,.2,1),border-color 160ms cubic-bezier(.2,.7,.2,1);
+}

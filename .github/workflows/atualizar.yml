@@ -24,10 +24,14 @@
 # no bloco env do passo que gera aquele dashboard (hoje: vendas/rocha-mazzo e black/wescley).
 # Asaas ("faturamento_real": {"fonte": "Asaas"} no config de vendas): ASAAS_<SLUG>_API_KEY (hoje: vendas/bjj-protech).
 # Dashboards do Google Ads: secrets GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET, GOOGLE_ADS_REFRESH_TOKEN e GOOGLE_ADS_LOGIN_CUSTOMER_ID.
+# U-TRAX performance (performance/utrax -> /relatorios/utrax-performance/): SENHA_UTRAX_PERFORMANCE (abre os lacres
+# e protege a pagina) e, opcional, UTRAX_STATUS_CHAVE (tarefas editaveis). Gera quando a tarefa da nuvem do Claude
+# da push no HubSpot lacrado (gatilho push abaixo), na repescagem se ainda nao gerou no dia, no grupo "todos"
+# e na hora com dashboard=performance/utrax. Ver performance/utrax/README.md.
 
 name: Atualizar dashboards
 # Titulo da rodada mostra qual dashboard foi pedido, pra achar no historico do Actions.
-run-name: ${{ inputs.dashboard && format('Atualizar {0}', inputs.dashboard) || 'Atualizar dashboards' }}
+run-name: ${{ github.event_name == 'push' && 'Atualizar performance/utrax (dados novos)' || (inputs.dashboard && format('Atualizar {0}', inputs.dashboard) || 'Atualizar dashboards') }}
 
 on:
   schedule:
@@ -47,6 +51,11 @@ on:
         type: choice
         options: [todos, atrasados, distribuicao, vendas, leads, google]
         default: todos
+  # So o U-TRAX performance: a tarefa da nuvem (HubSpot, 06h30) ou o Carlos dao push nos lacres e a pagina sai na hora.
+  # Push em qualquer outro caminho continua nao publicando nada.
+  push:
+    branches: [main]
+    paths: ["performance/utrax/selado/**"]
 
 permissions:
   contents: read
@@ -66,7 +75,7 @@ jobs:
     # Um gerador com erro nao trava os outros (continue-on-error); o job publicar marca a execucao como falha no fim.
     outputs:
       vazio: ${{ steps.alvo.outputs.vazio }}
-      falhou: ${{ steps.distribuicao.outcome == 'failure' || steps.vendas.outcome == 'failure' || steps.black.outcome == 'failure' || steps.funis.outcome == 'failure' || steps.leads.outcome == 'failure' || steps.lancamento.outcome == 'failure' || steps.google.outcome == 'failure' }}
+      falhou: ${{ steps.distribuicao.outcome == 'failure' || steps.vendas.outcome == 'failure' || steps.black.outcome == 'failure' || steps.funis.outcome == 'failure' || steps.leads.outcome == 'failure' || steps.lancamento.outcome == 'failure' || steps.google.outcome == 'failure' || steps.utrax.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -77,7 +86,10 @@ jobs:
           DASHBOARD: ${{ inputs.dashboard }}
           GRUPO: ${{ inputs.grupo }}
           AGENDA: ${{ github.event.schedule }}
+          EVENTO: ${{ github.event_name }}
         run: |
+          [ "$EVENTO" = push ] && DASHBOARD=performance/utrax   # push so acontece nos lacres do U-TRAX
+          utrax=   # U-TRAX performance (performance/utrax): 1 = gera nesta rodada
           case "$AGENDA" in
             "17 5 * * *") GRUPO=distribuicao ;;
             "17 6 * * *") GRUPO=vendas ;;
@@ -86,8 +98,10 @@ jobs:
             "41 10,13,16 * * *") GRUPO=atrasados ;;
           esac
           declare -A tipo=([distribuicao]= [vendas]= [black]= [funis]= [leads]= [lancamento]= [google]=)
-          if [ -n "$DASHBOARD" ]; then
-            caminho="${DASHBOARD#/}"; caminho="${caminho%/}"
+          caminho="${DASHBOARD#/}"; caminho="${caminho%/}"
+          if [ "$caminho" = performance/utrax ] || [ "$caminho" = relatorios/utrax-performance ]; then
+            utrax=1
+          elif [ -n "$DASHBOARD" ]; then
             case "$caminho" in */*) ;; *) caminho="clientes/$caminho" ;; esac
             if ! [[ "$caminho" =~ ^(clientes|vendas|black|funis|leads|lancamento|google)/[a-z0-9-]+$ ]] || [ ! -f "$caminho/config.json" ]; then
               echo "::error::dashboard '$DASHBOARD' nao existe"; exit 1
@@ -110,11 +124,15 @@ jobs:
                     echo "atrasado: $destino (ultimo: ${gerado:-sem registro})"
                     tipo[$pasta]="${tipo[$pasta]:+${tipo[$pasta]} }$slug"
                   fi
-                done ;;
-              *) for t in "${!tipo[@]}"; do tipo[$t]=todos; done ;;
+                done
+                gerado=$(curl -sfL --retry 3 --retry-delay 3 "https://carlos-primo.github.io/c2pro-dashboards/relatorios/utrax-performance/gerado.txt?t=$(date +%s)" | tr -d '[:space:]' || true)
+                if [ "$gerado" != "$hoje" ]; then echo "atrasado: relatorios/utrax-performance (ultimo: ${gerado:-sem registro})"; utrax=1; fi ;;
+              *) for t in "${!tipo[@]}"; do tipo[$t]=todos; done; utrax=1 ;;
             esac
           fi
           vazio=1
+          echo "utrax=$utrax" >> "$GITHUB_OUTPUT"; echo "utrax: ${utrax:+performance/utrax}${utrax:-(nao roda)}"
+          [ -n "$utrax" ] && vazio=0
           for t in "${!tipo[@]}"; do
             echo "$t=${tipo[$t]}" >> "$GITHUB_OUTPUT"; echo "$t: ${tipo[$t]:-(nao roda)}"
             if [ -n "${tipo[$t]}" ]; then vazio=0; fi
@@ -285,6 +303,36 @@ jobs:
       # Links antigos que viraram parte de outro dashboard (ex: black/vita-hair -> vendas/vita-hair).
       - name: Copiar redirecionamentos
         run: mkdir -p site && cp -r redirecionar/. site/
+
+      # U-TRAX performance: depois do "Copiar relatorios", pra passar por cima da copia estatica
+      # relatorios/utrax-performance/index.html. Dados lacrados em performance/utrax/selado (repositorio publico, NDA).
+      - name: Gerar U-TRAX performance
+        id: utrax
+        if: steps.alvo.outputs.utrax != ''
+        continue-on-error: true
+        env:
+          META_ADS_TOKEN: ${{ secrets.META_ADS_TOKEN }}
+          SENHA_UTRAX_PERFORMANCE: ${{ secrets.SENHA_UTRAX_PERFORMANCE }}
+          UTRAX_STATUS_CHAVE: ${{ secrets.UTRAX_STATUS_CHAVE }}   # opcional: sem ele, tarefas so leitura
+        run: |
+          python performance/utrax/gerar.py --saida site/relatorios/utrax-performance
+          TZ=America/Sao_Paulo date +%F > site/relatorios/utrax-performance/gerado.txt
+
+      # Nao gerou (nao era a vez ou falhou): volta a ultima versao publicada, nao a copia estatica do repositorio.
+      - name: Manter no ar a ultima versao do U-TRAX performance
+        if: steps.utrax.outcome != 'success'
+        env:
+          FALHOU: ${{ steps.utrax.outcome == 'failure' }}
+        run: |
+          d=site/relatorios/utrax-performance; mkdir -p "$d"; url=https://carlos-primo.github.io/c2pro-dashboards/relatorios/utrax-performance
+          if curl -sfL --retry 5 --retry-delay 3 --retry-all-errors "$url/?t=$(date +%s)" -o /tmp/utrax.html && grep -q "const P=" /tmp/utrax.html; then
+            mv /tmp/utrax.html "$d/index.html"
+            curl -sfL --retry 3 "$url/gerado.txt?t=$(date +%s)" -o "$d/gerado.txt" || rm -f "$d/gerado.txt"
+          else
+            echo "::warning::U-TRAX performance: versao publicada nao veio; ficou a copia estatica do repositorio"
+          fi
+          if [ "$FALHOU" = true ]; then echo "::warning::U-TRAX performance nao foi gerado; ficou no ar a ultima versao"; fi
+          true
 
       - uses: actions/upload-pages-artifact@v4
         if: steps.alvo.outputs.vazio != '1'

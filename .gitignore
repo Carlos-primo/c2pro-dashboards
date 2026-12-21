@@ -2,3 +2,7 @@ site/
 __pycache__/
 *.pyc
 .env
+# U-TRAX performance: repositorio publico, numeros sob NDA. So os lacres (selado/*.enc) entram.
+performance/utrax/*.json
+!performance/utrax/dados_hubspot.modelo.json
+performance/utrax/*.html

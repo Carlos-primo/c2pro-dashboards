@@ -1,0 +1,159 @@
+{
+ "atualizado_em": "AAAA-MM-DDTHH:MM:00-03:00",
+ "fonte": "Conector HubSpot do Claude (query_crm_data), conta 51344730. Só contagens e somas, nenhum dado pessoal.",
+ "periodos": {
+  "7d": {
+   "rotulo": "Últimos 7 dias",
+   "since": "D7",
+   "until": "HOJE"
+  },
+  "30d": {
+   "rotulo": "Últimos 30 dias",
+   "since": "D30",
+   "until": "HOJE"
+  },
+  "mes": {
+   "rotulo": "<Mês> (mês atual)",
+   "since": "INI",
+   "until": "HOJE"
+  }
+ },
+ "etapas_leads": [
+  {
+   "id": "new-stage-id",
+   "nome": "Lead Aceito para Venda"
+  },
+  {
+   "id": "attempting-stage-id",
+   "nome": "Contato Iniciado"
+  },
+  {
+   "id": "connected-stage-id",
+   "nome": "Em Relacionamento"
+  },
+  {
+   "id": "1385891443",
+   "nome": "Reunião Agendada"
+  },
+  {
+   "id": "qualified-stage-id",
+   "nome": "Qualificado"
+  },
+  {
+   "id": "unqualified-stage-id",
+   "nome": "Desqualificado"
+  }
+ ],
+ "leads_total": {
+  "new-stage-id": 0,
+  "attempting-stage-id": 0,
+  "connected-stage-id": 0,
+  "1385891443": 0,
+  "qualified-stage-id": 0,
+  "unqualified-stage-id": 0
+ },
+ "leads_criados_no_periodo": {
+  "7d": {
+   "new-stage-id": 0,
+   "attempting-stage-id": 0,
+   "connected-stage-id": 0,
+   "1385891443": 0,
+   "qualified-stage-id": 0,
+   "unqualified-stage-id": 0
+  },
+  "30d": {
+   "new-stage-id": 0,
+   "attempting-stage-id": 0,
+   "connected-stage-id": 0,
+   "1385891443": 0,
+   "qualified-stage-id": 0,
+   "unqualified-stage-id": 0
+  },
+  "mes": {
+   "new-stage-id": 0,
+   "attempting-stage-id": 0,
+   "connected-stage-id": 0,
+   "1385891443": 0,
+   "qualified-stage-id": 0,
+   "unqualified-stage-id": 0
+  }
+ },
+ "negocios_por_etapa": [
+  {
+   "pipeline": "A · Perpétuo Digital",
+   "etapa": "<nome da etapa>",
+   "qtd": 0,
+   "valor": 0
+  }
+ ],
+ "receita_mes_atual": {
+  "mes": "AAAA-MM",
+  "rotulo": "<mês>/AA",
+  "vendas": 0,
+  "valor": 0,
+  "regra": "Negócios Closed Won (etapas 1367777584, 1368002360 e 1386928015) com data de fechamento no mês; soma de amount_in_home_currency."
+ },
+ "receita_por_mes": [
+  {
+   "mes": "2026-07",
+   "vendas": 0,
+   "valor": 0
+  }
+ ],
+ "funil_mes_atual": {
+  "mes": "AAAA-MM",
+  "vendas": 0,
+  "reunioes": 0,
+  "qualificados": 0,
+  "regra_reunioes": "Negócios do Pipeline B (High-Touch) criados no mês: <n> em <etapa>, <n> em <etapa>... É a melhor aproximação de reuniões que o CRM dá hoje.",
+  "regra_qualificados": "Leads criados no mês que hoje estão na etapa Qualificado."
+ },
+ "consultas": {
+  "leads_total": "SELECT hs_pipeline_stage, COUNT(*) FROM LEAD GROUP BY hs_pipeline_stage",
+  "leads_criados_no_periodo": "SELECT hs_pipeline_stage, COUNT(*) FROM LEAD WHERE hs_createdate >= '<since>' GROUP BY hs_pipeline_stage",
+  "negocios_por_etapa": "SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL GROUP BY pipeline, dealstage",
+  "receita_mes_atual": "SELECT dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE dealstage IN ('1367777584','1368002360','1386928015') AND closedate >= '<primeiro dia do mês>' GROUP BY dealstage",
+  "receita_por_mes": "SELECT DATE_TRUNC(closedate, 'MONTH'), COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE dealstage IN ('1367777584','1368002360','1386928015') AND closedate >= '2026-07-01' GROUP BY DATE_TRUNC(closedate, 'MONTH')",
+  "reunioes_mes": "SELECT dealstage, COUNT(*) FROM DEAL WHERE pipeline = '903904820' AND createdate >= '<primeiro dia do mês>' GROUP BY dealstage",
+  "aberto_no_mes": "SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' AND closedate >= '<primeiro dia do mês>' AND closedate <= '<último dia do mês>' GROUP BY pipeline, dealstage",
+  "fechado_no_mes": "SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE dealstage IN ('1367777584','1368002360','1386928015') AND closedate >= '<primeiro dia do mês>' AND closedate <= '<último dia do mês>' GROUP BY pipeline, dealstage",
+  "aberto_total": "SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' GROUP BY pipeline, dealstage",
+  "aberto_por_mes_previsto": "SELECT DATE_TRUNC(closedate, 'MONTH'), COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' AND closedate >= '2026-01-01' GROUP BY DATE_TRUNC(closedate, 'MONTH')  (aberto_sem_data = total aberto menos a soma desta consulta)"
+ },
+ "oportunidades_mes": {
+  "mes": "AAAA-MM",
+  "rotulo": "<mês>/AA",
+  "regra_aberto": "Negócios não fechados (hs_is_closed = false) com data de fechamento prevista (closedate) no mês; soma de amount_in_home_currency.",
+  "regra_fechado": "Negócios Closed Won (etapas 1367777584, 1368002360 e 1386928015) com closedate no mês; soma de amount_in_home_currency.",
+  "aberto_no_mes": [
+   {
+    "pipeline": "B · Vendas High-Touch",
+    "etapa": "<nome da etapa>",
+    "qtd": 0,
+    "valor": 0
+   }
+  ],
+  "fechado_no_mes": [
+   {
+    "pipeline": "B · Vendas High-Touch",
+    "etapa": "<nome da etapa>",
+    "qtd": 0,
+    "valor": 0
+   }
+  ],
+  "aberto_total": [
+   {
+    "pipeline": "B · Vendas High-Touch",
+    "etapa": "<nome da etapa>",
+    "qtd": 0,
+    "valor": 0
+   }
+  ],
+  "aberto_sem_data": {
+   "qtd": 0,
+   "valor": 0,
+   "regra": "Negócios em aberto sem data de fechamento prevista (todos os abertos menos os que têm closedate no mês ou depois)."
+  }
+ },
+ "_modelo": "Modelo do dados_hubspot.json (estrutura exata que o gerar.py lê). Valores zerados de propósito: este arquivo é público. O arquivo de verdade vai lacrado em selado/dados_hubspot.json.enc. Ao gerar o arquivo de verdade, remova esta chave _modelo."
+}
