@@ -285,6 +285,7 @@ https://carlos-primo.github.io/c2pro-dashboards/relatorios/<cliente>/
 | Ana Paula Lima | Passagem de bastão para a Jessica (28/10/2026; com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/relatorios/ana-paula-lima-passagem-de-bastao/ |
 | Rodrigo Goedert (BJJ Protech) | Passagem de bastão para a Jessica (02/11/2026; com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/relatorios/rodrigo-goedert-passagem-de-bastao/ |
 | U-TRAX e IDK B2B | Passagem de bastão para a Jessica e o Márcio (15/12/2026; com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/relatorios/idk-brasil-passagem-de-bastao/ |
+| Layla Souza (Nutryin) | Passagem de bastão para a Jessica (21/12/2026; com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/relatorios/layla-souza-passagem-de-bastao/ |
 | Grupo do Bastidores | Resumo do encontro "IA nos bastidores dos lançamentos" (21/11/2026; com senha, conteúdo criptografado) | https://carlos-primo.github.io/c2pro-dashboards/relatorios/bastidores-ia-lancamentos/ |
 
 ## Apresentações
