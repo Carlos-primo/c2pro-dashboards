@@ -496,9 +496,11 @@ function desenhar(){
   }
 
   const nomeAba = pg ? `campanhas de ${pg}` : "campanhas de vendas";
-  // ROAS principal: faturamento da plataforma de vendas (qualquer origem) ÷ investimento. Só na aba Geral, sem filtro.
-  const rp = !!(D.roas_principal && geral && seg === "todos" && P0.hotmart);
-  const H = P0.hotmart, Ha = P0.hotmart_ant, PF = esc((D.hotmart && D.hotmart.fonte) || "Hotmart");
+  // ROAS principal: faturamento da plataforma de vendas (qualquer origem) ÷ investimento. Na aba Geral, sem filtro,
+  // e nas abas com produto da plataforma (só os produtos da aba). Vita Hair, 22/12/2026: Hotmart em primeiro.
+  const HP = pg && P0.paginas[pg] && P0.paginas[pg].hotmart ? P0.paginas[pg] : null;
+  const rp = !!(D.roas_principal && ((geral && seg === "todos" && P0.hotmart) || (HP && !ehLead)));
+  const H = HP ? HP.hotmart : P0.hotmart, Ha = HP ? HP.hotmart_ant : P0.hotmart_ant, PF = esc((D.hotmart && D.hotmart.fonte) || "Hotmart");
   const comPl = !!(D.hotmart && !pg && seg === "todos" && DD.some(d => d.pl_vendas != null));
   app.innerHTML = `<div class="wrap${D.so_dados ? " so-dados" : ""}">
   ${topo}
@@ -516,7 +518,7 @@ function desenhar(){
   ${D.resultado_final && (geral || (pg && slugAba(pg).includes(slugAba(D.resultado_final.nome)))) ? secaoResultadoFinal() : ""}
   ${rp ? `<section>
     <div class="sec-head"><div><h2>Resultado do negócio</h2>
-      <p class="sub">Tudo que entrou na ${PF} no período, de qualquer origem (anúncio, orgânico, base), contra o investimento em tráfego.</p></div></div>
+      <p class="sub">Tudo que ${HP ? `o produto desta aba vendeu na ${PF}` : `entrou na ${PF}`} no período, de qualquer origem (anúncio, orgânico, base), contra o investimento em tráfego.</p></div></div>
     <div class="tiles">
       ${tile("ROAS principal", fmtRoas(div(H.faturamento, a.gasto)), delta(div(H.faturamento, a.gasto), Ha && div(Ha.faturamento, b.gasto), "sobe"), `faturamento ${PF} ÷ investimento`, true)}
       ${tile(`Faturamento na ${PF}`, fmtMoeda(H.faturamento), delta(H.faturamento, Ha && Ha.faturamento, "sobe"), "líquido, sem renovações")}

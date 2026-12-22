@@ -664,6 +664,10 @@ def bloco_hotmart(slug, periodos, fuso):
         for nome, ids in abas.items():
             if p.get("paginas") and nome in p["paginas"]:
                 p["paginas"][nome]["hotmart"] = mod.resumo([l for l in linhas if l.get("produto") in ids], ini, fim_p)
+                # Periodo anterior da aba, pro "Resultado do negocio" com roas_principal (Vita Hair, 22/12/2026).
+                p["paginas"][nome]["hotmart_ant"] = mod.resumo(
+                    [l for l in linhas if l.get("produto") in ids],
+                    *(dt.date.fromisoformat(p[k]) for k in ("ant_inicio", "ant_fim")))
         # Paginas da aba pelo preco pago (mesmo produto, uma oferta por pagina): valor da venda sem juros = preco.
         for pg in CFG.get("paginas", []):
             subs = (p.get("paginas") or {}).get(pg["nome"], {}).get("subpaginas")
