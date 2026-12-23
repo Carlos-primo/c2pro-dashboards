@@ -268,6 +268,7 @@ https://carlos-primo.github.io/c2pro-dashboards/planejamento/<cliente>/
 |---|---|
 | Mariana Groth (Growth Compliance) | https://carlos-primo.github.io/c2pro-dashboards/planejamento/mariana-groth/ |
 | Bárbara Nunes (consultoria) | https://carlos-primo.github.io/c2pro-dashboards/planejamento/barbara-nunes/ |
+| Rodrigo Goedert (BJJ Protech) · Janeiro 2027 | https://carlos-primo.github.io/c2pro-dashboards/planejamento/rodrigo-goedert-janeiro-2027/ |
 
 ## Relatórios
 

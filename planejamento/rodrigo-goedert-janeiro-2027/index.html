@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Planejamento BJJ Protech · Janeiro 2027</title>
+<meta name="description" content="Narrativa de janeiro, roteiro da live, vídeos, anúncios, WhatsApp e próximos passos da BJJ Protech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#05070a;
+  --surface-card:linear-gradient(180deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,.018) 100%);
+  --surface-1:rgba(255,255,255,.028);
+  --surface-2:rgba(255,255,255,.048);
+  --surface-inset:rgba(0,0,0,.35);
+  --border-subtle:rgba(255,255,255,.07);
+  --border-default:rgba(255,255,255,.12);
+  --border-strong:rgba(255,255,255,.2);
+  --border-accent:rgba(0,216,245,.45);
+  --text-strong:#f2f6fa;
+  --text-body:#c9d2dd;
+  --text-muted:#9aa6b6;
+  --text-faint:#6b788a;
+  --text-accent:#37e6ff;
+  --accent:#00d8f5;
+  --accent-hover:#37e6ff;
+  --accent-soft:rgba(0,216,245,.12);
+  --accent-soft-hover:rgba(0,216,245,.2);
+  --on-accent:#00171c;
+  --green:#23d18b;
+  --amber:#ffb020;
+  --red:#ff4d5e;
+  --grad-ink:linear-gradient(180deg,#f2f6fa 0%,#9aa6b6 100%);
+  --grad-signal:linear-gradient(135deg,#37e6ff 0%,#004aad 100%);
+  --elev-card:0 12px 32px -8px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.06);
+  --glow-sm:0 0 12px -2px rgba(0,216,245,.45),0 0 2px rgba(0,216,245,.5);
+  --glow-md:0 0 24px -4px rgba(0,216,245,.5),0 0 60px -12px rgba(0,216,245,.3);
+  --r-control:12px;--r-card:18px;--r-pill:999px;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);margin:0}
+body{color:var(--text-body);font-family:var(--sans);font-size:15px;line-height:1.55;letter-spacing:-.008em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.halo{position:absolute;inset:0 0 auto 0;height:520px;pointer-events:none;z-index:0;background:radial-gradient(60% 60% at 50% 0%,rgba(0,216,245,.18) 0%,rgba(0,74,173,.10) 45%,rgba(0,0,0,0) 100%)}
+.wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding-inline:16px}
+@media (min-width:640px){.wrap{padding-inline:24px}}
+
+.top{padding-block:28px 20px;display:grid;gap:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.ring{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--accent);box-shadow:var(--glow-sm);display:grid;place-items:center;font:700 10px/1 var(--mono);color:var(--text-accent)}
+.wordmark{font:800 17px/1 var(--sans);letter-spacing:-.03em;background:var(--grad-ink);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font:600 11px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-accent);display:inline-flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+h1{margin:0;font:800 clamp(30px,7vw,48px)/1.04 var(--sans);letter-spacing:-.035em;text-wrap:balance;background:var(--grad-ink);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;max-width:62ch;color:var(--text-muted);font-size:16px}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 12px/1 var(--mono);color:var(--text-body);padding:8px 12px;border-radius:var(--r-pill);border:1px solid var(--border-default);background:var(--surface-1)}
+
+.tabbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.86) 100%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border-subtle)}
+.tabs{max-width:920px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;scroll-padding-inline:16px}
+.tabs::-webkit-scrollbar{display:none}
+@media (min-width:640px){.tabs{padding-inline:24px;flex-wrap:wrap}}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--border-default);background:var(--surface-1);color:var(--text-muted);font:500 13.5px/1 var(--sans);cursor:pointer;transition:border-color .18s var(--ease-out),background .18s var(--ease-out),color .18s var(--ease-out)}
+.tab .n{font:600 11px/1 var(--mono);color:var(--text-faint)}
+.tab:hover{color:var(--text-strong);border-color:var(--border-strong)}
+.tab[aria-selected="true"]{border-color:var(--border-accent);background:var(--accent-soft-hover);color:#b3f7ff;box-shadow:var(--glow-sm)}
+.tab[aria-selected="true"] .n{color:var(--text-accent)}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+
+main{padding-block:28px 40px}
+.panel{display:grid;gap:22px;animation:fade .32s var(--ease-out)}
+@keyframes fade{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}*{transition:none!important}}
+.phead{display:grid;gap:10px}
+h2{margin:0;font:700 clamp(24px,5.4vw,34px)/1.16 var(--sans);letter-spacing:-.022em;color:var(--text-strong);text-wrap:balance}
+h3{margin:0;font:700 18px/1.3 var(--sans);letter-spacing:-.015em;color:var(--text-strong);text-wrap:balance}
+h4{margin:0;font:600 11px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+p{margin:0;max-width:66ch}
+.intro{color:var(--text-muted);font-size:16px}
+strong{color:var(--text-strong);font-weight:600}
+.accent{color:var(--text-accent)}
+.note{font-size:13px;color:var(--text-muted)}
+
+.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--r-card);box-shadow:var(--elev-card);padding:20px;display:grid;gap:14px;min-width:0}
+@media (min-width:640px){.card{padding:24px}}
+.card.hl{border-color:var(--border-accent);box-shadow:var(--elev-card),var(--glow-md)}
+.card.flat{background:var(--surface-1);box-shadow:none}
+.card-title{display:flex;align-items:center;gap:10px}
+.ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--text-accent);border:1px solid rgba(0,216,245,.25)}
+.ic svg{width:18px;height:18px}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+ol.list,ul.list{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+ul.list li{position:relative;padding-left:20px}
+ul.list li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.8}
+ol.list{counter-reset:s}
+ol.list li{counter-increment:s;position:relative;padding-left:40px;min-height:28px}
+ol.list li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:1px;font:600 12px/1 var(--mono);color:var(--text-accent);padding:6px 0;width:28px;text-align:center;border-radius:8px;background:var(--accent-soft)}
+.opts{display:block;margin-top:4px;font-size:13.5px;color:var(--text-muted)}
+
+.tag{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:var(--r-pill);width:max-content;max-width:100%}
+.tag.rec{color:#b3f7ff;background:var(--accent-soft);border:1px solid var(--border-accent)}
+.tag.warn{color:var(--amber);background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.35)}
+.tag.ok{color:var(--green);background:rgba(35,209,139,.1);border:1px solid rgba(35,209,139,.35)}
+.tag.mute{color:var(--text-muted);background:var(--surface-1);border:1px solid var(--border-default)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+
+.quote{padding:18px 20px;border-radius:var(--r-card);background:var(--surface-inset);border:1px solid var(--border-subtle);display:grid;gap:8px}
+.quote p{font-size:17px;line-height:1.5;color:var(--text-strong);font-weight:500;letter-spacing:-.012em}
+.quote .src{font:500 12px/1 var(--mono);color:var(--text-muted)}
+
+/* Sequência de frentes */
+.seq{display:grid;gap:12px}
+.fr{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;padding:16px;border-radius:14px;background:var(--surface-1);border:1px solid var(--border-subtle)}
+.fr.now{border-color:var(--border-accent);background:var(--accent-soft);box-shadow:var(--glow-sm)}
+.fr .num{height:52px;border-radius:12px;display:grid;place-items:center;font:700 20px/1 var(--mono);color:var(--text-accent);border:1px solid var(--border-accent);background:var(--bg)}
+.fr .b{display:grid;gap:4px;min-width:0}
+.fr .when{font:600 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-accent)}
+.fr h3{font-size:17px}
+.fr p{font-size:14px;color:var(--text-muted)}
+.arrow{justify-self:center;color:var(--text-faint);font:600 12px/1 var(--mono)}
+
+/* Linha do tempo */
+.tl{display:grid;position:relative}
+.step{display:grid;grid-template-columns:96px 1fr;gap:14px;position:relative;padding-bottom:18px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:47px;top:34px;bottom:0;width:1px;background:linear-gradient(180deg,rgba(0,216,245,.5),rgba(0,216,245,.08))}
+.step:last-child::before{display:none}
+.dayb{min-height:34px;padding:6px 4px;border-radius:var(--r-pill);display:grid;place-items:center;text-align:center;font:600 11px/1.2 var(--mono);color:var(--text-accent);background:var(--bg);border:1px solid var(--border-accent);position:relative;z-index:1}
+.step.off .dayb{color:var(--text-muted);border:1px dashed var(--border-strong)}
+.step.key .dayb{background:var(--accent);color:var(--on-accent);border-color:var(--accent);box-shadow:var(--glow-sm)}
+.step .body{display:grid;gap:4px;padding-top:6px;min-width:0}
+.step .body h3{font-size:16px}
+.step .body p{font-size:14px;color:var(--text-muted)}
+
+/* Prompts e scripts */
+.menu{display:grid;gap:10px}
+details.pm{border-radius:14px;background:var(--surface-inset);border:1px solid var(--border-default);overflow:hidden}
+details.pm[open]{border-color:var(--border-accent)}
+details.pm summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:34px 1fr 20px;gap:12px;align-items:center;padding:14px 16px}
+details.pm summary::-webkit-details-marker{display:none}
+details.pm summary .t{display:grid;gap:2px;min-width:0}
+details.pm summary .t b{color:var(--text-strong);font-weight:600;font-size:15px}
+details.pm summary .t span{font-size:13px;color:var(--text-muted)}
+details.pm summary .chev{color:var(--text-faint);transition:transform .2s var(--ease-out)}
+details.pm[open] summary .chev{transform:rotate(180deg)}
+.pm-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);background:rgba(255,255,255,.02)}
+.pm-bar span{font:600 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+.prompt{margin:0;padding:16px;white-space:pre-wrap;word-break:break-word;font:400 13.5px/1.6 var(--sans);color:var(--text-body);max-height:420px;overflow:auto}
+.prompt .ph{color:var(--text-accent);font-family:var(--mono);font-size:12.5px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 14px;border-radius:var(--r-control);font:600 13px/1 var(--sans);cursor:pointer;border:1px solid var(--border-accent);background:var(--accent-soft);color:#b3f7ff;transition:background .18s var(--ease-out),box-shadow .18s var(--ease-out),transform .12s var(--ease-out)}
+.btn:hover{background:var(--accent-soft-hover);box-shadow:var(--glow-sm)}
+.btn:active{transform:scale(.975)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.ghost{background:transparent;border-color:var(--border-default);color:var(--text-body)}
+.btn svg{width:15px;height:15px}
+
+/* Checklist */
+.progress{display:grid;gap:10px}
+.bar{height:8px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden;border:1px solid var(--border-subtle)}
+.bar i{display:block;height:100%;width:0;background:var(--grad-signal);box-shadow:0 0 12px rgba(0,216,245,.5);transition:width .3s var(--ease-out)}
+.prog-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.prog-row .v{font:600 22px/1 var(--mono);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.checks{display:grid;gap:2px}
+.check{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:10px 8px;border-radius:10px;cursor:pointer;position:relative}
+.check:hover{background:var(--surface-1)}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--border-strong);display:grid;place-items:center;margin-top:1px;transition:all .15s var(--ease-out)}
+.box::after{content:"";width:10px;height:6px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.check input:checked+.box{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow-sm)}
+.check input:checked+.box::after{opacity:1}
+.check input:checked~.t{color:var(--text-muted);text-decoration:line-through;text-decoration-color:rgba(154,166,182,.5)}
+.check .t small{display:block;color:var(--text-muted);font-size:13px;margin-top:2px}
+
+/* Cenários */
+.scen{display:grid;gap:10px;align-content:start}
+.scen .letter{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 18px/1 var(--mono);color:var(--on-accent);background:var(--accent);box-shadow:var(--glow-sm)}
+.kv{display:grid;gap:10px;margin:0}
+.kv div{display:grid;gap:2px}
+.kv dt{font:600 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+.kv dd{margin:0}
+
+/* Próximos passos */
+.rows{display:grid;gap:8px}
+.row{display:grid;gap:8px;padding:14px 16px;border-radius:12px;background:var(--surface-1);border:1px solid var(--border-subtle)}
+@media (min-width:720px){.row{grid-template-columns:1fr auto;align-items:center}}
+.row .what{color:var(--text-strong);font-weight:500}
+.row .meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:500 12px/1 var(--mono);padding:6px 10px;border-radius:var(--r-pill);border:1px solid var(--border-default);color:var(--text-body);background:var(--surface-1);white-space:nowrap}
+.pill.who-c2{border-color:var(--border-accent);color:#b3f7ff;background:var(--accent-soft)}
+.pill.date{color:var(--text-muted)}
+
+/* Decisões */
+.dq{display:grid;gap:12px}
+.dq .qh{display:grid;gap:4px}
+.dq .qh p{font-size:14px;color:var(--text-muted)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{min-height:40px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--border-default);background:var(--surface-1);color:var(--text-body);font:500 14px/1.2 var(--sans);cursor:pointer;text-align:left;transition:all .15s var(--ease-out)}
+.choice:hover{border-color:var(--border-strong);color:var(--text-strong)}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft-hover);color:#e6feff;box-shadow:var(--glow-sm)}
+textarea.notes{width:100%;min-height:96px;padding:12px 14px;border-radius:var(--r-control);border:1px solid var(--border-default);background:var(--surface-inset);color:var(--text-strong);font:400 15px/1.5 var(--sans);resize:vertical}
+textarea.notes::placeholder{color:var(--text-faint)}
+.sticky-cta{position:sticky;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:14px;background:rgba(10,14,20,.94);border:1px solid var(--border-accent);box-shadow:var(--glow-md);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sticky-cta .meta{font:500 12px/1.3 var(--mono);color:var(--text-muted)}
+
+.pager{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border-subtle);padding-top:20px;margin-top:6px}
+.pager .btn{min-height:44px;flex:1 1 0;max-width:280px}
+.pager .btn.next{margin-left:auto}
+.pager .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer{padding-block:28px 40px;border-top:1px solid var(--border-subtle);color:var(--text-faint);font:500 12px/1.5 var(--mono)}
+</style>
+</head>
+<body>
+<div class="halo" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="ring">C2</div><div class="wordmark">C2Pro</div></div>
+    <span class="eyebrow">Planejamento estratégico</span>
+    <h1>Janeiro 2027: a live e a narrativa de Ano Novo</h1>
+    <p class="lede">Rodrigo, Feijó e Bru, aqui está tudo o que combinei de mandar na call de hoje (23/12): a narrativa de janeiro, o roteiro da live, os roteiros dos vídeos para o Feijó gravar, os textos dos anúncios, da página e do WhatsApp, as ideias para o público feminino e os dois pontos de atendimento da Bru. Cada aba diz quem faz o quê e até quando. Na última, vocês escolhem o que ainda está em aberto e mandam no grupo.</p>
+    <div class="who">
+      <span class="chip">BJJ Protech</span>
+      <span class="chip">Carlos Primo · C2Pro</span>
+      <span class="chip">Janeiro de 2027</span>
+    </div>
+  </header>
+</div>
+
+<nav class="tabbar" aria-label="Seções do planejamento">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="visao" aria-selected="true"><span class="n">01</span>Visão geral</button>
+    <button class="tab" role="tab" data-tab="narrativa" aria-selected="false"><span class="n">02</span>Narrativa</button>
+    <button class="tab" role="tab" data-tab="live" aria-selected="false"><span class="n">03</span>Roteiro da live</button>
+    <button class="tab" role="tab" data-tab="videos" aria-selected="false"><span class="n">04</span>Vídeos do Feijó</button>
+    <button class="tab" role="tab" data-tab="anuncios" aria-selected="false"><span class="n">05</span>Anúncios e página</button>
+    <button class="tab" role="tab" data-tab="whatsapp" aria-selected="false"><span class="n">06</span>WhatsApp e e-mail</button>
+    <button class="tab" role="tab" data-tab="feminino" aria-selected="false"><span class="n">07</span>Público feminino</button>
+    <button class="tab" role="tab" data-tab="atendimento" aria-selected="false"><span class="n">08</span>Atendimento</button>
+    <button class="tab" role="tab" data-tab="prompts" aria-selected="false"><span class="n">09</span>Prompts</button>
+    <button class="tab" role="tab" data-tab="passos" aria-selected="false"><span class="n">10</span>Calendário</button>
+    <button class="tab" role="tab" data-tab="decisoes" aria-selected="false"><span class="n">11</span>Decisões</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 01 VISÃO GERAL -->
+<section class="panel" id="visao" role="tabpanel" data-title="Visão geral">
+  <div class="phead">
+    <span class="eyebrow">01 · O que decidimos</span>
+    <h2>Começar 2027 já moendo</h2>
+    <p class="intro">A ideia da call foi não deixar para pensar em janeiro só em janeiro. Os vídeos ficam prontos antes, os anúncios sobem no primeiro dia útil e a live acontece na segunda quinzena, com tempo para captar e aquecer.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card hl">
+      <div class="card-title"><span class="ic"><i data-lucide="target"></i></span><h3>A campanha em uma frase</h3></div>
+      <p>Uma live gratuita de 2 horas com o Mestre Feijó, mostrando a metodologia e a didática da plataforma, divulgada com a narrativa de Ano Novo ("até quando você vai deixar para depois?") para vender planos de longo prazo.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ic"><i data-lucide="check-circle"></i></span><h3>Já decidido na call</h3></div>
+      <ul class="list">
+        <li><strong>Narrativa:</strong> Ano Novo, vida nova, com "2027" escrito nas peças.</li>
+        <li><strong>Live:</strong> aula aberta de 2h com conteúdo de verdade, não a 1ª sessão da mentoria do aluno (ideia do Feijó).</li>
+        <li><strong>Página:</strong> captura nome, e-mail e telefone; depois, grupo e link da live.</li>
+        <li><strong>Grupo:</strong> novo, um por mês, para medir a conversão de cada turma.</li>
+        <li><strong>Vídeos:</strong> prontos até 04/01, no máximo.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="quote"><p>Por que ele deveria dar o próximo passo agora? Pensa sempre nessa pergunta.</p><span class="src">Carlos, na call de 23/12</span></div>
+
+  <div class="grid3">
+    <div class="card flat">
+      <div class="card-title"><span class="ic"><i data-lucide="user"></i></span><h3>Rodrigo</h3></div>
+      <p>Página de inscrição, grupo de janeiro, oferta do fim da live e as decisões da aba 11.</p>
+    </div>
+    <div class="card flat">
+      <div class="card-title"><span class="ic"><i data-lucide="video"></i></span><h3>Feijó</h3></div>
+      <p>Gravar os vídeos da aba 4 e escolher os três temas técnicos da live (aba 3).</p>
+    </div>
+    <div class="card flat">
+      <div class="card-title"><span class="ic"><i data-lucide="message-circle"></i></span><h3>Bru</h3></div>
+      <p>Régua do WhatsApp (aba 6), olhar feminino nos textos (aba 7) e o novo jeito de atender (aba 8).</p>
+    </div>
+  </div>
+
+  <div class="card flat">
+    <div class="card-title"><span class="ic"><i data-lucide="info"></i></span><h3>Data da live ainda em aberto</h3></div>
+    <p>Onde aparecer <strong>[DIA]</strong> e <strong>[HORA]</strong> nos textos, é a data que vocês escolhem na aba 11. Minha sugestão é terça, 19/01, às 20h: dá 15 dias de captação a partir de 04/01 e ainda sobram três semanas antes do Carnaval para vender.</p>
+  </div>
+</section>
+
+<!-- 02 NARRATIVA -->
+<section class="panel" id="narrativa" role="tabpanel" data-title="Narrativa" hidden>
+  <div class="phead">
+    <span class="eyebrow">02 · O que funciona em janeiro</span>
+    <h2>Ano Novo, vida nova. Até quando?</h2>
+    <p class="intro">Essa é a ideia de mercado. O Feijó dá a ideia de especialista por cima, e é dessa mistura que sai a versão boa. Tudo aqui serve para vídeo, anúncio, post, página e WhatsApp.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card hl">
+      <div class="card-title"><span class="ic"><i data-lucide="calendar"></i></span><h3>O dia da mentira é 1º de janeiro</h3></div>
+      <p>É o dia em que todo mundo promete que vai treinar duas vezes por semana, passar de faixa, estudar a técnica. Em fevereiro esquece. A gente aproveita esse clima de esperança para provocar: <strong>se não for agora, vai ser quando?</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ic"><i data-lucide="clock"></i></span><h3>Em janeiro, se vende prazo</h3></div>
+      <p>A palavra "ano" está em alta. É o mês de vender plano anual, ou de 2 e 3 anos. "Longo prazo", "agora vai", "o ano inteiro de treino" funcionam muito bem.</p>
+    </div>
+  </div>
+
+  <div class="phead" style="margin-top:8px"><h3>Regras das peças</h3></div>
+  <div class="card">
+    <ul class="list">
+      <li><strong>"2027" escrito:</strong> na tela, no título do anúncio, na página e no nome do grupo. É o termo que as pessoas procuram e o que chama atenção agora.</li>
+      <li><strong>"2027" falado, não:</strong> o Feijó fala "esse ano", "o ano que começa". Assim o vídeo vale de novo em 2028, só trocando o texto da tela.</li>
+      <li><strong>Pergunta-mestra:</strong> toda peça responde "por que ele deveria dar o próximo passo agora?". A emoção vem primeiro e a lógica está na técnica que o Feijó ensina.</li>
+      <li><strong>Cada linha puxa a próxima:</strong> o título tem que ser bom o suficiente para a pessoa ler a segunda linha. A segunda, para ela ler a terceira.</li>
+    </ul>
+  </div>
+
+  <div class="phead" style="margin-top:8px"><h3>Frases prontas para usar</h3></div>
+  <div class="grid2">
+    <div class="card flat">
+      <ul class="list">
+        <li>"Olha o que você prometeu para 2026. Quanto disso saiu do papel?"</li>
+        <li>"Você não deixou de evoluir por falta de vontade. Deixou para depois do Carnaval."</li>
+        <li>"É fácil fazer. É fácil não fazer. O que muda é começar agora."</li>
+        <li>"Se você estava esperando o momento certo, ele é agora."</li>
+      </ul>
+    </div>
+    <div class="card flat">
+      <ul class="list">
+        <li>"Faixa branca tenta um movimento e trava. Faixa preta tem quatro saídas para cada posição. A diferença é estudo."</li>
+        <li>"2027 é o ano de treinar com método, não no improviso."</li>
+        <li>"Deixa eu te ajudar a fazer o que você sempre planejou e não fez." (ideia da Bru)</li>
+        <li>"Faixa azul em 2027" já funcionou em vendas na virada passada: vale repetir.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phead" style="margin-top:8px"><h3>As objeções mudam a cada semana</h3></div>
+  <div class="tl">
+    <div class="step"><div class="dayb">1ª semana</div><div class="body"><h3>"Ainda estou de férias"</h3><p>Resposta: "Perfeito. Então você tem tempo de assistir com calma. A live é de graça e você começa o ano sabendo o que treinar." Essa semana é mais lenta: bom momento para organizar e captar.</p></div></div>
+    <div class="step"><div class="dayb">2ª semana</div><div class="body"><h3>"Acabei de voltar, vou ver"</h3><p>Resposta: "É exatamente agora que o hábito se forma. Quem volta sem plano repete 2026."</p></div></div>
+    <div class="step"><div class="dayb">fim de janeiro</div><div class="body"><h3>"Depois do Carnaval eu vejo"</h3><p>Resposta: "Depois do Carnaval vem a Páscoa, depois as férias de julho. Sempre vai ter um depois. Quantos anos você vai deixar para depois?"</p></div></div>
+  </div>
+</section>
+
+<!-- 03 ROTEIRO DA LIVE -->
+<section class="panel" id="live" role="tabpanel" data-title="Roteiro da live" hidden>
+  <div class="phead">
+    <span class="eyebrow">03 · Para o Feijó</span>
+    <h2>Roteiro da live de 2 horas</h2>
+    <p class="intro">No formato que o Feijó propôs: uma aula aberta que mostra um pouco de cada tema da mentoria, com os conceitos, as movimentações e o jeito de explicar. A didática e a metodologia são o diferencial, então são elas que vendem. Serve para aluno, professor e dono de academia.</p>
+  </div>
+
+  <div class="card hl">
+    <div class="card-title"><span class="ic"><i data-lucide="sparkles"></i></span><h3>Nome sugerido</h3></div>
+    <p><strong>"2027: o ano de parar de deixar para depois"</strong> · Aula aberta com o Mestre Feijó.<br>Promessa: em 2 horas, o Mestre Feijó mostra como estudar jiu-jitsu com método para evoluir de verdade neste ano, e como o professor monta a aula que faz o aluno evoluir.</p>
+  </div>
+
+  <div class="tl">
+    <div class="step"><div class="dayb">0:00 a 0:10</div><div class="body"><h3>Abertura</h3><p>Boas-vindas, quem é o Feijó em 3 frases, o que a pessoa vai levar da live. Combinar a regra: "fica até o fim, porque no final eu mostro o próximo passo e tem um presente para quem estiver aqui".</p></div></div>
+    <div class="step"><div class="dayb">0:10 a 0:20</div><div class="body"><h3>Até quando?</h3><p>Pedir para o chat escrever uma meta de 2026 que não saiu do papel. Mostrar por que isso acontece: a gente treina só o lado que gosta, o jogo confortável. Só que o oponente não vai jogar o seu jogo. O desconforto faz parte (ponto que a Bru trouxe).</p></div></div>
+    <div class="step key"><div class="dayb">0:20 a 1:20</div><div class="body"><h3>Três blocos técnicos de 20 minutos</h3><p>Um tema da mentoria em cada bloco (o Feijó escolhe). Em cada um: o conceito, a movimentação, o erro comum do faixa branca e o que o faixa preta faz diferente (as quatro saídas da mesma posição). Fechar cada bloco com "isso é um pedaço de um tema; na plataforma tem o caminho inteiro".</p></div></div>
+    <div class="step"><div class="dayb">1:20 a 1:35</div><div class="body"><h3>Para os professores</h3><p>Como o Feijó monta uma aula: a sequência didática e por que o aluno aprende mais rápido assim. É o gancho da mentoria de professores e do plano Professor.</p></div></div>
+    <div class="step key"><div class="dayb">1:35 a 1:50</div><div class="body"><h3>O próximo passo</h3><p>A virada para a oferta (texto abaixo). Mostrar o que tem dentro, o preço, o prazo e como comprar. O link vai no chat e no grupo na mesma hora.</p></div></div>
+    <div class="step"><div class="dayb">1:50 a 2:00</div><div class="body"><h3>Perguntas e fechamento</h3><p>Responder dúvidas que ajudam na decisão. Repetir a oferta e o prazo. Entregar o presente.</p></div></div>
+  </div>
+
+  <div class="phead" style="margin-top:8px"><h3>Texto da virada para a oferta</h3></div>
+  <div class="menu">
+    <details class="pm" open>
+      <summary><span class="ic"><i data-lucide="mic"></i></span><span class="t"><b>Fala do Feijó, por volta de 1:35</b><span>Adaptar ao jeito dele de falar</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Roteiro</span><button class="btn" data-copy="v0"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="v0">Você viu hoje três pedaços do que eu ensino. Pedaços. Agora imagina ter o caminho inteiro, tema por tema, na ordem certa, para estudar no seu tempo.
+
+Deixa eu te fazer uma pergunta. Daqui a um ano, em janeiro de novo, onde você quer estar? Com a mesma faixa, o mesmo jogo, travando nas mesmas posições? Ou com quatro saídas para cada uma delas?
+
+O que separa uma coisa da outra não é talento. É método e constância. E constância não se compra em um mês. Por isso eu quero você com a gente o ano inteiro.
+
+[OFERTA: o que tem dentro, preço e prazo]
+
+Essa condição vale até [PRAZO]. Depois disso, volta ao normal.
+
+É fácil fazer. É fácil não fazer. Se você deixar para depois do Carnaval, vai deixar de novo. O link está aqui no chat e no grupo. Me conta no chat quando entrar, que eu quero te dar as boas-vindas ao vivo.</pre>
+    </details>
+  </div>
+
+  <div class="grid2">
+    <div class="card flat">
+      <div class="card-title"><span class="ic"><i data-lucide="gift"></i></span><h3>Presente para quem fica até o fim</h3></div>
+      <p>Sugestão: um "Plano de metas 2027 do jiu-jitsu" em uma página (o que treinar a cada trimestre, metas de presença e de técnica). Liga com a ideia do Feijó de traçar metas com os alunos e segura a audiência até a oferta. <span class="tag warn">Sugestão</span></p>
+    </div>
+    <div class="card flat">
+      <div class="card-title"><span class="ic"><i data-lucide="radio"></i></span><h3>No dia da live</h3></div>
+      <p>Se a live for no Instagram, a C2Pro sobe o anúncio "Estamos ao vivo", que leva mais gente para a transmissão. Se for no YouTube, os lembretes do grupo e dos anúncios fazem esse papel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 VÍDEOS -->
+<section class="panel" id="videos" role="tabpanel" data-title="Vídeos do Feijó" hidden>
+  <div class="phead">
+    <span class="eyebrow">04 · Para gravar até 04/01</span>
+    <h2>Roteiros dos vídeos de inscrição</h2>
+    <p class="intro">Todos os criativos agora levam para a inscrição na live. São quatro vídeos, um por público, de 30 a 45 segundos, no celular e na vertical. Cada um tem três ganchos: o Feijó grava os três começos e um corpo só, e a gente monta as combinações nos anúncios.</p>
+  </div>
+
+  <div class="card flat">
+    <ul class="list">
+      <li><strong>Texto na tela:</strong> "2027" e a data da live. O Feijó não fala o ano.</li>
+      <li><strong>Envio:</strong> pelo formulário do ClickUp, como a Jessica pediu (link na aba 10). Os mesmos vídeos vão para o Philippe agendar no feed.</li>
+      <li><strong>Data:</strong> se a data da live ainda não estiver fechada na gravação, o Feijó fala "na live gratuita" e a data entra só no texto da tela.</li>
+    </ul>
+  </div>
+
+  <div class="menu">
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="user"></i></span><span class="t"><b>Vídeo 1 · Aluno: "Até quando?"</b><span>O público mais empolgado, que quer evoluir</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Roteiro</span><button class="btn" data-copy="v1"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="v1"><span class="ph">GANCHO (gravar os 3)</span>
+A: "Até quando você vai prometer que esse é o ano da faixa nova?"
+B: "1º de janeiro é o dia da mentira do jiu-jitsu."
+C: "Lembra o que você prometeu no começo do ano passado?"
+
+<span class="ph">CORPO</span>
+"Todo começo de ano é igual. A pessoa promete que vai treinar mais, estudar a técnica, passar de faixa. Aí chega o Carnaval e tudo volta ao normal.
+Não é falta de vontade. É treinar no improviso, sempre o mesmo jogo, sem saber o que estudar.
+Por isso eu vou fazer uma aula aberta, ao vivo e de graça, de duas horas. Vou te mostrar como eu ensino: os conceitos, as movimentações e o jeito de estudar que faz você sair do lugar."
+
+<span class="ph">CHAMADA</span>
+"Clica no link e garante sua vaga. Esse ano começa diferente."
+
+<span class="ph">TEXTO NA TELA</span>
+2027: até quando? · Aula aberta e gratuita com o Mestre Feijó · [DIA] às [HORA]</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="graduation-cap"></i></span><span class="t"><b>Vídeo 2 · Professor e dono de academia</b><span>Metas e metodologia da academia</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Roteiro</span><button class="btn" data-copy="v2"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="v2"><span class="ph">GANCHO (gravar os 3)</span>
+A: "Professor, qual é a meta da sua academia para esse ano?"
+B: "Seu aluno não desiste por causa da mensalidade."
+C: "Você planeja suas aulas ou improvisa toda semana?"
+
+<span class="ph">CORPO</span>
+"O aluno que não sente que evolui vai embora. E evolução vem de aula com sequência, não de técnica solta do dia.
+Eu vou fazer uma aula aberta, ao vivo e de graça. Vou mostrar como eu monto uma aula, a sequência didática que eu uso, e por que o aluno aprende mais rápido assim.
+É para você começar o ano com metodologia, com metas para os seus alunos e para a sua academia."
+
+<span class="ph">CHAMADA</span>
+"O link está aqui. Vem e traz o seu time de professores."
+
+<span class="ph">TEXTO NA TELA</span>
+Sua academia em 2027 · Aula aberta com o Mestre Feijó · [DIA] às [HORA]</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="shield"></i></span><span class="t"><b>Vídeo 3 · Mulheres</b><span>Segurança, emoção e acolhimento</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Roteiro</span><button class="btn" data-copy="v3"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="v3"><span class="ph">QUEM GRAVA</span>
+De preferência, uma aluna ou professora contando a própria história (a Bru pode indicar). Se não der, o Feijó grava a versão B.
+
+<span class="ph">GANCHO (gravar os 3)</span>
+A: "Eu entrei no jiu-jitsu com medo. Hoje eu sei me defender."
+B: "Eu não daria aula num lugar onde eu não trouxesse a minha esposa."
+C: "Você não precisa de força para começar. Precisa de técnica."
+
+<span class="ph">CORPO</span>
+"Muita mulher quer começar e trava em duas coisas: medo de não dar conta e de não se sentir à vontade no tatame.
+O jiu-jitsu foi feito para quem é menor e mais leve vencer com técnica. E um bom tatame é um lugar onde você se sente segura.
+Vai ter uma aula aberta, ao vivo e de graça, com o Mestre Feijó. É para você entender como se aprende do jeito certo, no seu ritmo."
+
+<span class="ph">CHAMADA</span>
+"Clica no link e se inscreve. Esse ano é seu."
+
+<span class="ph">TEXTO NA TELA</span>
+2027 é o seu ano no tatame · Aula aberta e gratuita · [DIA] às [HORA]</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="flame"></i></span><span class="t"><b>Vídeo 4 · Homem: desafio e conquista</b><span>Quem quer ganhar, finalizar, ser respeitado</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Roteiro</span><button class="btn" data-copy="v4"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="v4"><span class="ph">GANCHO (gravar os 3)</span>
+A: "Por que o faixa preta sempre parece estar quatro passos à frente?"
+B: "Você trava sempre na mesma posição?"
+C: "Treinar mais não te fez melhor. Treinar certo vai."
+
+<span class="ph">CORPO</span>
+"O faixa branca tenta um movimento. Deu errado, acabou. O faixa preta tem quatro saídas para a mesma posição. Isso não é talento, é estudo.
+Na aula aberta, ao vivo e de graça, eu vou te mostrar como estudar cada posição para ter sempre a próxima opção, por cima e por baixo."
+
+<span class="ph">CHAMADA</span>
+"Quer subir de nível esse ano? Link aqui, garante a vaga."
+
+<span class="ph">TEXTO NA TELA</span>
+2027: o ano de subir de nível · Aula aberta com o Mestre Feijó · [DIA] às [HORA]</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="bell"></i></span><span class="t"><b>Vídeos 5 e 6 · Lembretes curtos</b><span>15 segundos, para os últimos dias e para o dia</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Roteiro</span><button class="btn" data-copy="v5"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="v5"><span class="ph">VÍDEO 5 · FALTAM POUCOS DIAS</span>
+"Faltam poucos dias para a nossa aula aberta. Duas horas comigo, ao vivo e de graça, mostrando como eu ensino jiu-jitsu. Se você ainda não se inscreveu, o link está aqui."
+Tela: Aula aberta · [DIA] às [HORA] · Últimas vagas no grupo
+
+<span class="ph">VÍDEO 6 · É HOJE</span>
+"É hoje, às [HORA]. Separa duas horas, pega um caderno e vem. No final eu te mostro o próximo passo."
+Tela: É hoje · [HORA] · Link no perfil e no grupo</pre>
+    </details>
+  </div>
+</section>
+
+<!-- 05 ANÚNCIOS E PÁGINA -->
+<section class="panel" id="anuncios" role="tabpanel" data-title="Anúncios e página" hidden>
+  <div class="phead">
+    <span class="eyebrow">05 · Textos prontos</span>
+    <h2>Anúncios e página de inscrição</h2>
+    <p class="intro">Os textos dos anúncios, um por vídeo, e o texto da página que o Rodrigo monta. A C2Pro sobe os anúncios assim que os vídeos chegarem.</p>
+  </div>
+
+  <div class="menu">
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="megaphone"></i></span><span class="t"><b>Textos dos anúncios</b><span>Texto principal e título de cada vídeo</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Textos</span><button class="btn" data-copy="a1"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="a1"><span class="ph">VÍDEO 1 · ALUNO</span>
+Texto: Todo janeiro é igual: a promessa de treinar mais, estudar a técnica, passar de faixa. Em fevereiro, tudo volta ao normal.
+Esse ano pode ser diferente. O Mestre Jean Feijó vai dar uma aula aberta, ao vivo e gratuita, de 2 horas, mostrando como estudar jiu-jitsu com método.
+[DIA] às [HORA]. Vagas no link.
+Título: 2027: até quando você vai deixar para depois?
+
+<span class="ph">VÍDEO 2 · PROFESSOR</span>
+Texto: Professor, o aluno que não sente que evolui vai embora. Na aula aberta do Mestre Jean Feijó, você vê como ele monta uma aula com sequência didática e começa o ano com metodologia para a sua academia.
+Ao vivo e gratuito, [DIA] às [HORA].
+Título: Metodologia para a sua academia em 2027
+
+<span class="ph">VÍDEO 3 · MULHERES</span>
+Texto: Você não precisa de força para começar no jiu-jitsu. Precisa de técnica e de um lugar onde se sinta segura.
+Aula aberta e gratuita com o Mestre Jean Feijó, [DIA] às [HORA]. Esse ano é seu.
+Título: 2027 é o seu ano no tatame
+
+<span class="ph">VÍDEO 4 · DESAFIO</span>
+Texto: O faixa preta tem quatro saídas para a mesma posição. Não é talento, é estudo.
+Na aula aberta do Mestre Jean Feijó você vê como estudar cada posição para ter sempre a próxima opção.
+Ao vivo e gratuito, [DIA] às [HORA].
+Título: 2027: o ano de subir de nível</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="layout"></i></span><span class="t"><b>Página de inscrição</b><span>Para o Rodrigo montar no Lovable</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Texto da página</span><button class="btn" data-copy="a2"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="a2"><span class="ph">TOPO</span>
+Selo: Aula aberta, ao vivo e gratuita · [DIA] às [HORA]
+Título: 2027: o ano de parar de deixar o jiu-jitsu para depois
+Subtítulo: Em 2 horas, o Mestre Jean Feijó mostra como estudar jiu-jitsu com método para evoluir de verdade neste ano.
+Formulário: Nome · E-mail · WhatsApp
+Botão: Quero minha vaga gratuita
+
+<span class="ph">O QUE VOCÊ VAI VER</span>
+• Os conceitos e as movimentações de três temas que o Mestre Feijó ensina na mentoria
+• Por que o faixa preta sempre tem a próxima opção, e como chegar lá estudando
+• Como o professor monta uma aula que faz o aluno evoluir mais rápido
+• Um plano para você não repetir 2026 (presente para quem ficar até o fim)
+
+<span class="ph">PARA QUEM É</span>
+Aluno de qualquer faixa que quer evoluir com método · Professor e dono de academia que quer metodologia para o ano · Quem quer começar e não sabe por onde
+
+<span class="ph">QUEM ENSINA</span>
+Mestre Jean Feijó, criador da metodologia da BJJ Protech. [2 ou 3 linhas da trajetória dele]
+
+<span class="ph">FECHAMENTO</span>
+Se não for agora, vai ser quando? Garanta sua vaga.
+Botão: Quero minha vaga gratuita
+
+<span class="ph">PÁGINA DE OBRIGADO</span>
+Título: Sua vaga está garantida!
+Texto: Falta um passo. Entre no grupo do WhatsApp: é por lá que vai o link da aula, os lembretes e um material antes da live.
+Botão: Entrar no grupo
+Abaixo: Salve na agenda · [DIA] às [HORA] · [LINK DA TRANSMISSÃO]</pre>
+    </details>
+  </div>
+
+  <div class="card flat">
+    <div class="card-title"><span class="ic"><i data-lucide="radar"></i></span><h3>Rastreamento da página</h3></div>
+    <p>Quando a página estiver no ar, manda o link no grupo antes de começar a divulgar. A C2Pro confere se o pixel registra a inscrição como lead, para os anúncios otimizarem para quem se inscreve.</p>
+  </div>
+</section>
+
+<!-- 06 WHATSAPP E E-MAIL -->
+<section class="panel" id="whatsapp" role="tabpanel" data-title="WhatsApp e e-mail" hidden>
+  <div class="phead">
+    <span class="eyebrow">06 · Para a Bru e o Rodrigo programarem</span>
+    <h2>Régua do grupo, da base e do e-mail</h2>
+    <p class="intro">O grupo novo de janeiro recebe a régua completa. A base de clientes recebe pouco e só quem tem mais chance de comprar, porque mensagem de marketing tem custo por envio. Toda mensagem para a base termina com uma pergunta: se a pessoa responder, a conversa a partir dali não tem custo.</p>
+  </div>
+
+  <div class="card flat">
+    <div class="card-title"><span class="ic"><i data-lucide="users"></i></span><h3>Grupo de janeiro</h3></div>
+    <p><strong>Nome:</strong> BJJ Protech · Aula Aberta 2027 (JAN). <strong>Descrição:</strong> "Grupo da aula aberta e gratuita do Mestre Jean Feijó, [DIA] às [HORA]. Aqui você recebe o link, os lembretes e os materiais. Só administradores enviam mensagens." Um grupo por mês deixa separado quem entrou em cada campanha.</p>
+  </div>
+
+  <div class="menu">
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="message-circle"></i></span><span class="t"><b>Mensagens do grupo</b><span>Da entrada até o fim da oferta</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Mensagens</span><button class="btn" data-copy="w1"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="w1"><span class="ph">1 · BOAS-VINDAS (fixar no grupo)</span>
+Seja bem-vindo! 🥋
+Aqui é o grupo da *Aula Aberta 2027* com o Mestre Jean Feijó.
+📅 [DIA] às [HORA], ao vivo e gratuita
+Por aqui vão o link, os lembretes e um material antes da live. Ativa as notificações para não perder.
+
+<span class="ph">2 · AQUECIMENTO (uns 5 dias antes)</span>
+Pergunta rápida: qual foi a meta de jiu-jitsu que você fez para 2026 e não saiu do papel?
+Responde aqui na enquete. O Mestre Feijó vai usar as respostas na aula.
+[enquete: passar de faixa · treinar com constância · melhorar uma posição · abrir ou crescer a academia]
+
+<span class="ph">3 · CONTEÚDO (uns 3 dias antes)</span>
+Uma amostra do que vem na aula 👇
+[vídeo curto do Feijó com um conceito]
+Na live, ele mostra o caminho inteiro de três temas como esse.
+
+<span class="ph">4 · VÉSPERA</span>
+É amanhã! 📅 [DIA] às [HORA]
+Separa duas horas, pega um caderno e chama aquele parceiro de treino que também prometeu que esse ano ia ser diferente.
+
+<span class="ph">5 · DIA, DE MANHÃ</span>
+É hoje, às [HORA]! 🥋
+Quem ficar até o fim recebe o Plano de metas 2027 do jiu-jitsu.
+
+<span class="ph">6 · 1 HORA ANTES</span>
+Daqui a 1 hora. O link é este: [LINK]
+
+<span class="ph">7 · AO VIVO</span>
+🔴 Começou! Entra agora: [LINK]
+
+<span class="ph">8 · DURANTE A OFERTA</span>
+Para quem está na live: a condição que o Mestre Feijó acabou de mostrar está aqui 👇
+[LINK DA OFERTA]
+Vale até [PRAZO].
+
+<span class="ph">9 · DIA SEGUINTE</span>
+Quem perdeu a aula: [o que fica disponível e até quando]
+E a condição especial vale até [PRAZO]. Ficou alguma dúvida? Responde aqui que um dos nossos professores te atende.
+
+<span class="ph">10 · ÚLTIMO DIA</span>
+Último dia. À meia-noite a condição volta ao normal.
+Se não for agora, vai ser depois do Carnaval. E depois do Carnaval vem a Páscoa...
+[LINK DA OFERTA]</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="send"></i></span><span class="t"><b>Convite para a base de clientes</b><span>Uma mensagem, só para quem tem mais chance</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Mensagem</span><button class="btn" data-copy="w2"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="w2"><span class="ph">PARA QUEM</span>
+Assinantes Aluno e Professor (candidatos a upgrade), lista da Black e compradores recentes de curso. Uma mensagem só, na semana da live.
+
+<span class="ph">MENSAGEM</span>
+Oi, [nome]! Aqui é a [nome], uma das professoras da BJJ Protech 🥋
+O Mestre Feijó vai dar uma aula aberta, ao vivo, no dia [DIA] às [HORA]: duas horas mostrando como ele ensina, tema por tema.
+Como você já é da casa, quis te convidar antes de abrir para todo mundo.
+Quer que eu te mande o link para garantir a vaga?</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="mail"></i></span><span class="t"><b>E-mails</b><span>Confirmação, véspera e oferta</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>E-mails</span><button class="btn" data-copy="w3"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="w3"><span class="ph">1 · CONFIRMAÇÃO (na inscrição)</span>
+Assunto: Sua vaga na Aula Aberta 2027 está garantida
+Oi, [nome]!
+Sua vaga está confirmada: [DIA] às [HORA], ao vivo e gratuita, com o Mestre Jean Feijó.
+Falta um passo: entre no grupo do WhatsApp para receber o link e os lembretes.
+[BOTÃO: Entrar no grupo]
+Até lá!
+
+<span class="ph">2 · VÉSPERA</span>
+Assunto: Amanhã: o que você prometeu para 2026?
+Oi, [nome]!
+Antes da aula de amanhã, pensa numa coisa: qual meta de jiu-jitsu você fez no começo do ano passado e deixou para depois?
+Amanhã, às [HORA], o Mestre Feijó mostra como estudar para isso não se repetir. Quem ficar até o fim recebe o Plano de metas 2027.
+[BOTÃO: Salvar o link]
+
+<span class="ph">3 · OFERTA (dia seguinte)</span>
+Assunto: Até quando?
+Oi, [nome]!
+Na aula de ontem, o Mestre Feijó mostrou três pedaços do método. O caminho inteiro está na plataforma, com uma condição especial até [PRAZO].
+[o que tem dentro, em 3 linhas]
+Se você deixar para depois do Carnaval, a chance é deixar de novo.
+[BOTÃO: Quero começar agora]</pre>
+    </details>
+  </div>
+</section>
+
+<!-- 07 PÚBLICO FEMININO -->
+<section class="panel" id="feminino" role="tabpanel" data-title="Público feminino" hidden>
+  <div class="phead">
+    <span class="eyebrow">07 · Começa agora, colhe em março</span>
+    <h2>Conteúdo para mulheres</h2>
+    <p class="intro">Tratar o público feminino igual ao masculino é erro. Os interesses são outros, o comportamento é outro. Março é o melhor mês do ano para trazer mulheres ao tatame, e o conteúdo que traz essa mulher começa a ser feito antes. A Bru tem muito a somar aqui: a regra é pensar como uma mulher pensaria.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card hl">
+      <div class="card-title"><span class="ic"><i data-lucide="heart"></i></span><h3>O que move a mulher</h3></div>
+      <ul class="list">
+        <li><strong>Segurança:</strong> o medo de ser violentada e de não saber o que fazer. Gatilho forte, que pede cuidado e respeito no tom.</li>
+        <li><strong>Emoção e depoimento:</strong> histórias de outras mulheres valem mais do que técnica.</li>
+        <li><strong>Acolhimento:</strong> o medo de não se sentir à vontade num ambiente cheio de homens.</li>
+        <li><strong>Mãe é outro público:</strong> a mãe pensa na filha e no filho. A mulher pensa nela. Texto diferente para cada uma.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ic"><i data-lucide="flame"></i></span><h3>O que move o homem</h3></div>
+      <ul class="list">
+        <li><strong>Desafio e conquista:</strong> ganhar, finalizar, subir de nível, ser respeitado.</li>
+        <li><strong>Medo, ele não admite:</strong> não interage com conteúdo que fala de medo. Pega mal para ele.</li>
+        <li>Pensa na diferença entre propaganda de perfume para homem e para mulher. É o mesmo raciocínio.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phead" style="margin-top:8px"><h3>Ideias de conteúdo para produzir até fevereiro</h3></div>
+  <div class="grid2">
+    <div class="card flat">
+      <ol class="list">
+        <li><strong>"Por que eu comecei":</strong> depoimento de aluna, em vídeo, falando do medo do primeiro dia e do que mudou.</li>
+        <li><strong>"Se alguém me agarrar":</strong> o Feijó mostra uma saída simples do jiu-jitsu para uma situação real. Técnica a serviço da segurança.</li>
+        <li><strong>"Mãe e filha no tatame":</strong> para o público mãe, com foco em confiança e na família treinando junto.</li>
+        <li><strong>"Força não é pré-requisito":</strong> a menor e mais leve vencendo com técnica.</li>
+      </ol>
+    </div>
+    <div class="card flat">
+      <ol class="list" start="5">
+        <li><strong>"Sua primeira aula, sem susto":</strong> o que acontece de verdade no primeiro dia. Tira o medo do desconhecido.</li>
+        <li><strong>"Dá para começar depois dos 30?":</strong> uma professora responde dúvidas comuns.</li>
+        <li><strong>Para o professor:</strong> "Eu não daria aula num lugar onde não trouxesse a minha esposa". Como deixar a academia acolhedora para mulheres (e por que elas trazem os filhos e a família).</li>
+        <li><strong>Defesa pessoal para mulheres:</strong> uma série curta, com o jiu-jitsu como base. Pode virar campanha em março.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card flat">
+    <p>Na campanha da live, o Vídeo 3 (aba 4) já fala com elas. O resto desta aba é para o feed e para a campanha de março. Os textos para mulheres passam pela Bru antes de publicar. O prompt 3 da aba 9 ajuda a gerar mais ideias.</p>
+  </div>
+</section>
+
+<!-- 08 ATENDIMENTO -->
+<section class="panel" id="atendimento" role="tabpanel" data-title="Atendimento" hidden>
+  <div class="phead">
+    <span class="eyebrow">08 · Os dois pontos da Bru</span>
+    <h2>Quem atende é professor</h2>
+    <p class="intro">A Bru já começou hoje e faz todo sentido: o atendimento da BJJ Protech é feito por faixas pretas e marrons, todos professores e gestores. Isso tem que aparecer.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card hl">
+      <div class="card-title"><span class="ic"><i data-lucide="award"></i></span><h3>1. Professores especialistas, não "o suporte"</h3></div>
+      <ul class="list">
+        <li>Em vez de "o comercial", "o suporte" ou "o atendimento": <strong>"nossos professores"</strong>.</li>
+        <li>Apresentação: "Aqui é a Bru, uma das professoras da BJJ Protech".</li>
+        <li>Vale para WhatsApp, e-mail, página e anúncio: "dúvidas? fala com um dos nossos professores".</li>
+        <li>Se der, a faixa junto do nome na assinatura e na foto do perfil do atendimento.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ic"><i data-lucide="zap"></i></span><h3>2. Choque de realidade, com amor</h3></div>
+      <p>Quando a pessoa quer cancelar ou trocar porque "o curso não era o perfil dela", quase sempre é a vontade de treinar só o jogo confortável. A resposta mostra, com carinho, que o desconforto faz parte, porque o oponente não vai jogar o nosso jogo. Menos "banco mãe", mais professor no tatame: "vem cá, que eu te mostro".</p>
+    </div>
+  </div>
+
+  <div class="menu">
+    <details class="pm" open>
+      <summary><span class="ic"><i data-lucide="message-square"></i></span><span class="t"><b>Modelo de resposta: "o curso não era o que eu queria"</b><span>A partir da resposta que a Bru mandou hoje</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Modelo</span><button class="btn" data-copy="t1"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="t1">Oi, [nome]! Aqui é a [nome], uma das professoras da BJJ Protech 🥋
+
+Entendo você. E vou te falar como professora: esse curso talvez não seja o seu jogo, e é justamente por isso que ele é importante.
+
+No tatame, o adversário não vai jogar o jogo que a gente gosta. Quem só treina o lado confortável trava quando a luta vai para o outro lado. O desconforto é o que faz a gente evoluir.
+
+[Sobre o pedido: o prazo de 7 dias para cancelamento com estorno já passou, então a troca não é possível. Mas você tem o cupom de [X]% para a próxima compra.]
+
+Minha sugestão: começa pela aula [nome da aula] e me conta o que achou. Quer que eu te mande uma ordem de estudo para essa semana?</pre>
+    </details>
+  </div>
+</section>
+
+<!-- 09 PROMPTS -->
+<section class="panel" id="prompts" role="tabpanel" data-title="Prompts" hidden>
+  <div class="phead">
+    <span class="eyebrow">09 · Para o time criar mais</span>
+    <h2>Menu de prompts</h2>
+    <p class="intro">Para criar mais peças no mesmo padrão sem depender de ninguém. Copia, cola no ChatGPT ou no Claude e completa o que estiver entre colchetes.</p>
+  </div>
+
+  <div class="menu">
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="video"></i></span><span class="t"><b>1. Mais ganchos e roteiros de vídeo</b><span>Variações para testar nos anúncios</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Prompt</span><button class="btn" data-copy="p1"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="p1"><span class="ph">CONTEXTO</span>
+A BJJ Protech é uma plataforma de estudos de jiu-jitsu por assinatura, com a metodologia do Mestre Jean Feijó. Tem planos para aluno, professor e Premium. Em janeiro, vamos fazer uma aula aberta, ao vivo e gratuita, de 2 horas, em que o Feijó mostra os conceitos, as movimentações e o jeito de ensinar de três temas da mentoria. Data: [DIA] às [HORA].
+
+<span class="ph">NARRATIVA</span>
+Ano Novo, vida nova. 1º de janeiro é o dia da mentira: todo mundo promete treinar mais e em fevereiro esquece. A pergunta é "até quando?". Toda peça responde: por que dar o próximo passo agora? O Feijó não fala o ano no vídeo; "2027" vai só no texto da tela.
+
+<span class="ph">TOM</span>
+Fala de professor de jiu-jitsu: direto, firme, com carinho. Frases curtas. Sem travessão, sem gerúndio em chamada de venda, sem número ou estatística inventada, sem prometer resultado.
+
+<span class="ph">TAREFA</span>
+Para o público [aluno faixa branca / professor e dono de academia / mulheres / homens que gostam de desafio], escreva:
+1. 10 ganchos de até 12 palavras para os 3 primeiros segundos
+2. 2 roteiros completos de 30 a 45 segundos (gancho, corpo, chamada para a inscrição)
+3. O texto da tela de cada roteiro
+Entregue em lista numerada.</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="message-circle"></i></span><span class="t"><b>2. Mensagens de WhatsApp</b><span>Novas mensagens para o grupo ou para a base</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Prompt</span><button class="btn" data-copy="p2"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="p2"><span class="ph">CONTEXTO</span>
+A BJJ Protech é uma plataforma de estudos de jiu-jitsu com a metodologia do Mestre Jean Feijó. Quem atende são professores faixas pretas e marrons, e eles se apresentam assim: "Aqui é a [nome], uma das professoras da BJJ Protech". Em janeiro, vamos fazer uma aula aberta, ao vivo e gratuita, no dia [DIA] às [HORA], e no fim dela uma oferta de [OFERTA] válida até [PRAZO].
+
+<span class="ph">REGRAS</span>
+Mensagem curta, de celular, com negrito do WhatsApp (*assim*) só no que importa e no máximo 2 emojis. Narrativa de Ano Novo: "até quando você vai deixar para depois?". Sem travessão, sem número inventado. Mensagem para a base de clientes termina com uma pergunta, para a pessoa responder.
+
+<span class="ph">TAREFA</span>
+Escreva 3 versões de mensagem para [momento: aquecimento / véspera / dia / depois da live / último dia da oferta], para [grupo da live / base de clientes].</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="heart"></i></span><span class="t"><b>3. Conteúdo para mulheres</b><span>Ideias e roteiros para março</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Prompt</span><button class="btn" data-copy="p3"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="p3"><span class="ph">CONTEXTO</span>
+A BJJ Protech é uma plataforma de estudos de jiu-jitsu com a metodologia do Mestre Jean Feijó. Queremos trazer mais mulheres para o jiu-jitsu, com foco numa campanha em março, o melhor mês do ano para isso.
+
+<span class="ph">O QUE SABEMOS</span>
+A mulher se conecta com segurança (o medo de ser violentada e de não saber reagir), com emoção e depoimentos de outras mulheres e com a sensação de estar num lugar acolhedor. A mãe é outro público: pensa na filha e no filho. O tom é de respeito e acolhimento, nunca de terror. O jiu-jitsu foi feito para quem é menor e mais leve vencer com técnica.
+
+<span class="ph">REGRAS</span>
+Escreva como uma mulher que treina falaria com outra mulher. Frases curtas. Sem travessão, sem número inventado, sem prometer que a pessoa vai se defender de qualquer situação.
+
+<span class="ph">TAREFA</span>
+Para o público [mulher adulta / mãe], crie 8 ideias de Reels com: título na tela, gancho falado, o que aparece no vídeo e a legenda. Marque quais funcionam melhor como depoimento de aluna.</pre>
+    </details>
+
+    <details class="pm">
+      <summary><span class="ic"><i data-lucide="message-square"></i></span><span class="t"><b>4. Resposta de atendimento</b><span>No tom de professor, com choque de realidade</span></span><i class="chev" data-lucide="chevron-down"></i></summary>
+      <div class="pm-bar"><span>Prompt</span><button class="btn" data-copy="p4"><i data-lucide="copy"></i>Copiar</button></div>
+<pre class="prompt" id="p4"><span class="ph">CONTEXTO</span>
+Você é uma das professoras da BJJ Protech, plataforma de estudos de jiu-jitsu do Mestre Jean Feijó. Quem atende é faixa preta ou marrom. A regra de cancelamento: 7 dias para cancelar com estorno; troca não é possível.
+
+<span class="ph">TOM</span>
+Professora no tatame: acolhe, mas dá um choque de realidade com amor. Mostra que o desconforto faz parte da evolução, porque o oponente não vai jogar o nosso jogo. Nunca soa como "suporte" ou "comercial". Frases curtas, sem travessão.
+
+<span class="ph">TAREFA</span>
+O aluno escreveu: "[cole a mensagem do aluno]".
+Escreva a resposta. Ela termina com uma sugestão prática de estudo e uma pergunta, para manter a conversa.</pre>
+    </details>
+  </div>
+</section>
+
+<!-- 10 CALENDÁRIO E PASSOS -->
+<section class="panel" id="passos" role="tabpanel" data-title="Calendário" hidden>
+  <div class="phead">
+    <span class="eyebrow">10 · Quem faz o quê</span>
+    <h2>Calendário e próximos passos</h2>
+    <p class="intro">As datas da live e da oferta dependem das decisões da aba 11. O resto já dá para fazer agora.</p>
+  </div>
+
+  <div class="tl">
+    <div class="step"><div class="dayb">23/12</div><div class="body"><h3>Call da narrativa</h3><p>Feita. Este material é o resultado.</p></div></div>
+    <div class="step key"><div class="dayb">até 30/12</div><div class="body"><h3>Decisões e página</h3><p>Decisões da aba 11 no grupo. Rodrigo monta a página e o grupo de janeiro. Feijó escolhe os três temas da live.</p></div></div>
+    <div class="step key"><div class="dayb">até 04/01</div><div class="body"><h3>Vídeos gravados</h3><p>O ideal é antes do dia 1º. Vão pelo formulário do ClickUp e para o Philippe agendar no feed.</p></div></div>
+    <div class="step"><div class="dayb">04/01</div><div class="body"><h3>Anúncios no ar</h3><p>A C2Pro sobe os anúncios de inscrição e a régua do grupo começa.</p></div></div>
+    <div class="step"><div class="dayb">04 a 18/01</div><div class="body"><h3>Captação e aquecimento</h3><p>Uns 15 dias de inscrições, conteúdo no feed e mensagens do grupo.</p></div></div>
+    <div class="step key"><div class="dayb">19/01 (sugestão)</div><div class="body"><h3>Live</h3><p>Data e horário a confirmar na aba 11.</p></div></div>
+    <div class="step"><div class="dayb">depois da live</div><div class="body"><h3>Oferta aberta</h3><p>Uns 5 dias, com fim claro e mensagem de último dia.</p></div></div>
+    <div class="step"><div class="dayb">fevereiro</div><div class="body"><h3>Conteúdo feminino</h3><p>Produção dos vídeos da aba 7. O Carnaval vai de 06 a 10/02.</p></div></div>
+    <div class="step"><div class="dayb">março</div><div class="body"><h3>Campanha para mulheres</h3><p>O melhor mês do ano para trazer mulheres ao tatame.</p></div></div>
+  </div>
+
+  <div class="card hl progress">
+    <div class="prog-row"><h4>Checklist da live de janeiro</h4><span class="v" id="progTxt">0 de 0</span></div>
+    <div class="bar"><i id="progBar"></i></div>
+    <p class="note">Marque conforme for saindo. Fica salvo neste aparelho.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <span class="tag rec">Rodrigo</span>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="k-r1"><span class="box"></span><span class="t">Mandar as decisões da aba 11 no grupo<small>Até 30/12</small></span></label>
+        <label class="check"><input type="checkbox" id="k-r2"><span class="box"></span><span class="t">Página de inscrição no ar, com o link no grupo<small>Texto na aba 5. Até 30/12</small></span></label>
+        <label class="check"><input type="checkbox" id="k-r3"><span class="box"></span><span class="t">Grupo de janeiro criado<small>Nome e descrição na aba 6</small></span></label>
+        <label class="check"><input type="checkbox" id="k-r4"><span class="box"></span><span class="t">Oferta do fim da live definida<small>O que tem dentro, preço e prazo</small></span></label>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag rec">Feijó</span>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="k-f1"><span class="box"></span><span class="t">Escolher os três temas técnicos da live<small>Até 30/12</small></span></label>
+        <label class="check"><input type="checkbox" id="k-f2"><span class="box"></span><span class="t">Gravar os vídeos 1 a 4 com os três ganchos<small>Até 04/01</small></span></label>
+        <label class="check"><input type="checkbox" id="k-f3"><span class="box"></span><span class="t">Gravar os lembretes (vídeos 5 e 6)<small>Até 04/01</small></span></label>
+        <label class="check"><input type="checkbox" id="k-f4"><span class="box"></span><span class="t">Montar o Plano de metas 2027 (presente da live)<small>Se aprovado na aba 11</small></span></label>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag rec">Bru</span>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="k-b1"><span class="box"></span><span class="t">Programar a régua do grupo e o convite da base<small>Textos na aba 6</small></span></label>
+        <label class="check"><input type="checkbox" id="k-b2"><span class="box"></span><span class="t">Indicar uma aluna ou professora para o Vídeo 3<small>Até 04/01</small></span></label>
+        <label class="check"><input type="checkbox" id="k-b3"><span class="box"></span><span class="t">Levar o "nossos professores" para todo o atendimento<small>Aba 8</small></span></label>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag rec">C2Pro</span>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="k-c1"><span class="box"></span><span class="t">Conferir o pixel da página antes da divulgação<small>Assim que o link chegar</small></span></label>
+        <label class="check"><input type="checkbox" id="k-c2"><span class="box"></span><span class="t">Subir os anúncios de inscrição<small>04/01, com os vídeos recebidos</small></span></label>
+        <label class="check"><input type="checkbox" id="k-c3"><span class="box"></span><span class="t">Anúncio "Estamos ao vivo" no dia, se a live for no Instagram<small>Dia da live</small></span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card flat">
+    <div class="card-title"><span class="ic"><i data-lucide="link"></i></span><h3>Formulário para mandar os vídeos</h3></div>
+    <p><a href="https://forms.clickup.com/9007138839/f/8cdw20q-26033/93N4GK808TTDPLBLJG" target="_blank" rel="noopener">Formulário de solicitação da C2Pro no ClickUp</a>. Cada envio vira tarefa para a Jessica, com data.</p>
+  </div>
+</section>
+
+<!-- 11 DECISÕES -->
+<section class="panel" id="decisoes" role="tabpanel" data-title="Decisões" hidden>
+  <div class="phead">
+    <span class="eyebrow">11 · Com vocês, Rodrigo e Feijó</span>
+    <h2>Decisões que dependem de vocês</h2>
+    <p class="intro">Toque na opção que mais combina em cada pergunta. No fim, é só copiar as respostas e mandar no grupo. As escolhas ficam salvas neste aparelho.</p>
+  </div>
+
+  <div id="dqs" class="grid2" style="grid-template-columns:1fr">
+    <div class="card dq" data-q="Data da live" data-mode="one">
+      <div class="qh"><h3>1. Em que dia vai ser a live?</h3><p>Minha sugestão é 19/01: 15 dias de captação e três semanas de venda antes do Carnaval. Conferir com a data da mentoria de professores.</p></div>
+      <div class="choices"><button class="choice">Ter 19/01</button><button class="choice">Qui 21/01</button><button class="choice">Ter 26/01</button><button class="choice">Outra data</button></div>
+    </div>
+    <div class="card dq" data-q="Horário" data-mode="one">
+      <div class="qh"><h3>2. Que horário?</h3></div>
+      <div class="choices"><button class="choice">19h</button><button class="choice">20h</button><button class="choice">20h30</button></div>
+    </div>
+    <div class="card dq" data-q="Onde transmitir" data-mode="one">
+      <div class="qh"><h3>3. Onde vai ser a transmissão?</h3><p>As lives no YouTube às vezes trouxeram mais audiência. No Instagram, dá para usar o anúncio "Estamos ao vivo".</p></div>
+      <div class="choices"><button class="choice">YouTube</button><button class="choice">Instagram</button><button class="choice">Os dois</button></div>
+    </div>
+    <div class="card dq" data-q="Oferta no fim da live" data-mode="one">
+      <div class="qh"><h3>4. Qual é a oferta do fim da live?</h3><p>Janeiro é o mês de vender prazo. Lembrando que só dá para ter uma oferta por plano.</p></div>
+      <div class="choices"><button class="choice">Premium anual</button><button class="choice">Plano anual de cada perfil</button><button class="choice">Mentoria do aluno</button><button class="choice">Vamos conversar</button></div>
+    </div>
+    <div class="card dq" data-q="Presente (Plano de metas 2027)" data-mode="one">
+      <div class="qh"><h3>5. Damos o Plano de metas 2027 para quem ficar até o fim?</h3></div>
+      <div class="choices"><button class="choice">Sim</button><button class="choice">Não</button><button class="choice">Outro presente</button></div>
+    </div>
+    <div class="card dq" data-q="Mentoria de professores ao vivo" data-mode="one">
+      <div class="qh"><h3>6. Abrir também uma parte da mentoria de professores ao vivo?</h3><p>Ideia do Feijó, para a pessoa ter as duas experiências.</p></div>
+      <div class="choices"><button class="choice">Sim</button><button class="choice">Não</button><button class="choice">Depois da live</button></div>
+    </div>
+    <div class="card dq" data-q="Nome da live" data-mode="one">
+      <div class="qh"><h3>7. Qual nome para a live?</h3></div>
+      <div class="choices"><button class="choice">2027: o ano de parar de deixar para depois</button><button class="choice">Aula Aberta 2027 com o Mestre Feijó</button><button class="choice">Outro</button></div>
+    </div>
+    <div class="card dq">
+      <div class="qh"><h3>8. Algo mais que vocês queiram ajustar?</h3></div>
+      <textarea class="notes" id="notes" placeholder="Escreva aqui o que quiser mudar, tirar ou acrescentar."></textarea>
+    </div>
+  </div>
+
+  <div class="sticky-cta">
+    <span class="meta" id="dqCount">0 respondidas</span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" id="dqClear"><i data-lucide="rotate-ccw"></i>Limpar</button>
+      <button class="btn primary" id="dqCopy"><i data-lucide="copy"></i>Copiar respostas</button>
+    </span>
+  </div>
+  <textarea id="dqOut" readonly aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></textarea>
+</section>
+
+</main>
+
+<div class="wrap"><footer>Preparado por Carlos Primo (C2Pro) a partir da call de 23/12/2026 com Rodrigo, Mestre Jean Feijó e Bru.</footer></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+  var KEY='plano:'+location.pathname+':';
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(KEY+k);localStorage.setItem(KEY+k,v)}catch(e){return null}}
+
+  /* abas + navegação */
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var panels=[].slice.call(document.querySelectorAll('.panel'));
+  var ids=panels.map(function(p){return p.id});
+  panels.forEach(function(p,i){
+    var pg=document.createElement('div');pg.className='pager';
+    var prev=panels[i-1],next=panels[i+1];
+    pg.innerHTML=(prev?'<button class="btn ghost" data-go="'+prev.id+'"><i data-lucide="arrow-left"></i><span>'+prev.dataset.title+'</span></button>':'<span></span>')+
+      (next?'<button class="btn primary next" data-go="'+next.id+'"><span>Próximo: '+next.dataset.title+'</span><i data-lucide="arrow-right"></i></button>':'<button class="btn primary next" data-go="'+panels[0].id+'"><span>Voltar ao início</span><i data-lucide="arrow-up"></i></button>');
+    p.appendChild(pg);
+  });
+  function show(id,scroll){
+    if(ids.indexOf(id)<0)id=ids[0];
+    panels.forEach(function(p){p.hidden=p.id!==id});
+    tabs.forEach(function(t){
+      var on=t.dataset.tab===id;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;
+      if(on){var box=t.parentNode;try{box.scrollTo({left:t.offsetLeft-(box.clientWidth-t.offsetWidth)/2,behavior:'smooth'})}catch(e){box.scrollLeft=t.offsetLeft}}
+    });
+    store('tab',id);
+    try{history.replaceState(null,'','#'+id)}catch(e){}
+    if(scroll){var bar=document.querySelector('.tabbar');var y=bar.getBoundingClientRect().top+window.scrollY;if(window.scrollY>y)window.scrollTo({top:y,behavior:'smooth'})}
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(t.dataset.tab,true)});
+    t.addEventListener('keydown',function(e){
+      var j=null;if(e.key==='ArrowRight')j=(i+1)%tabs.length;if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;
+      if(j!==null){e.preventDefault();tabs[j].focus();show(tabs[j].dataset.tab,false)}
+    });
+  });
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  show((location.hash||'').replace('#','')||store('tab')||ids[0],false);
+
+  /* checklist */
+  var boxes=[].slice.call(document.querySelectorAll('.check input'));
+  var saved={};try{saved=JSON.parse(store('checks')||'{}')||{}}catch(e){saved={}}
+  boxes.forEach(function(b){b.checked=!!saved[b.id];b.addEventListener('change',upd)});
+  function upd(){
+    var s={},n=0;boxes.forEach(function(b){if(b.checked){s[b.id]=1;n++}});
+    store('checks',JSON.stringify(s));
+    if(!document.getElementById('progTxt'))return;
+    document.getElementById('progTxt').textContent=n+' de '+boxes.length;
+    document.getElementById('progBar').style.width=(boxes.length?Math.round(n/boxes.length*100):0)+'%';
+  }
+  if(boxes.length)upd();
+
+  /* copiar */
+  function flash(btn,txt){var old=btn.innerHTML;btn.textContent=txt;setTimeout(function(){btn.innerHTML=old},1800)}
+  function copyText(text,btn,area){
+    function fallback(){
+      area.value=text;area.style.left='0';area.select();
+      try{document.execCommand('copy');flash(btn,'Copiado')}catch(e){flash(btn,'Não foi possível copiar')}
+      area.style.left='-9999px';
+    }
+    try{navigator.clipboard.writeText(text).then(function(){flash(btn,'Copiado')},fallback)}catch(e){fallback()}
+  }
+  var out=document.getElementById('dqOut');if(!out){out=document.createElement('textarea');out.setAttribute('aria-hidden','true');out.tabIndex=-1;out.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0';document.body.appendChild(out)}
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.preventDefault();copyText(document.getElementById(btn.dataset.copy).textContent.trim(),btn,out)});
+  });
+
+  /* decisões (opcional) */
+  if(document.getElementById('dqCopy')){
+  var dqs=[].slice.call(document.querySelectorAll('.dq[data-q]'));
+  var ans={};try{ans=JSON.parse(store('dec')||'{}')||{}}catch(e){ans={}}
+  var notes=document.getElementById('notes');
+  notes.value=store('notes')||'';
+  notes.addEventListener('input',function(){store('notes',notes.value)});
+  function paint(){
+    var n=0;
+    dqs.forEach(function(q){
+      var sel=ans[q.dataset.q]||[];if(sel.length)n++;
+      q.querySelectorAll('.choice').forEach(function(c){c.setAttribute('aria-pressed',sel.indexOf(c.textContent)>=0?'true':'false')});
+    });
+    document.getElementById('dqCount').textContent=n+' de '+dqs.length+' respondidas';
+    store('dec',JSON.stringify(ans));
+  }
+  dqs.forEach(function(q){
+    q.querySelectorAll('.choice').forEach(function(c){
+      c.addEventListener('click',function(){
+        var k=q.dataset.q,sel=(ans[k]||[]).slice(),v=c.textContent,i=sel.indexOf(v);
+        if(q.dataset.mode==='many'){if(i>=0)sel.splice(i,1);else sel.push(v)}
+        else sel=i>=0?[]:[v];
+        ans[k]=sel;paint();
+      });
+    });
+  });
+  paint();
+  document.getElementById('dqClear').addEventListener('click',function(){ans={};notes.value='';store('notes','');paint()});
+  document.getElementById('dqCopy').addEventListener('click',function(){
+    var lines=['*Decisões do planejamento*',''];
+    dqs.forEach(function(q,i){var sel=ans[q.dataset.q]||[];lines.push((i+1)+'. *'+q.dataset.q+':* '+(sel.length?sel.join(', '):'sem resposta'))});
+    if(notes.value.trim()){lines.push('');lines.push('*Ajustes:* '+notes.value.trim())}
+    copyText(lines.join('\n'),this,out);
+  });
+
+  }
+
+  if(window.lucide&&lucide.createIcons){try{lucide.createIcons({attrs:{'stroke-width':2}})}catch(e){}}
+})();
+</script>
+</body>
+</html>
