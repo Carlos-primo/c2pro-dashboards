@@ -86,6 +86,15 @@ def status_legivel(efetivo):
     return "LIGADA" if efetivo == "ACTIVE" else "DESLIGADA"
 
 
+def link_do_post(criativo):
+    """Link do post que a pessoa vê no anúncio: Instagram primeiro, Facebook se não houver."""
+    criativo = criativo or {}
+    if criativo.get("instagram_permalink_url"):
+        return criativo["instagram_permalink_url"]
+    post = criativo.get("effective_object_story_id")
+    return f"https://www.facebook.com/{post}" if post else None
+
+
 # ------------------------------------------------------------------ Meta
 
 def token_meta():
@@ -131,7 +140,8 @@ def buscar_meta(cfg, periodos):
 
         anuncios = get(f"{act}/ads", filtering=filtro, limit=200,
                        fields="name,effective_status,campaign{id,name,effective_status,daily_budget},"
-                              "adset{id,name,daily_budget,effective_status}").get("data", [])
+                              "adset{id,name,daily_budget,effective_status},"
+                              "creative{instagram_permalink_url,effective_object_story_id}").get("data", [])
         ins_ad = get(f"{act}/insights", level="ad", date_preset="maximum", filtering=filtro,
                      limit=500, fields="ad_id,campaign_id," + CAMPOS).get("data", [])
         ins_camp = get(f"{act}/insights", level="campaign", date_preset="maximum", filtering=filtro,
@@ -181,6 +191,7 @@ def buscar_meta(cfg, periodos):
                 "anuncios": sorted([{
                     "nome": a["name"],
                     "status": a["effective_status"],
+                    "link": link_do_post(a.get("creative")),
                     "metricas": metricas(por_ad.get(a["id"])),
                 } for a in meus], key=lambda x: x["nome"]),
             })
