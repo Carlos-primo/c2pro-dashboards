@@ -1,0 +1,19 @@
+{
+  "nome": "Krav Maga ABC",
+  "subtitulo": "Acompanhamento do tráfego por funil",
+  "conta_anuncio": "act_560999361513541",
+  "google_customer_id": "6253081905",
+  "google_resultado": "contatos",
+  "resultados": [{"contem": ["CADASTRO_WHATSAPP", "MENSAGEM"], "resultado": "conversas"}],
+  "ignorar_eventos": ["leads"],
+  "fuso_exibicao": "America/Sao_Paulo",
+  "criativos_gasto_minimo": 5,
+  "periodos": [0, 1, 7, 30, "mes"],
+  "periodo_inicial": "7",
+  "quebras": true,
+  "gargalos": true,
+  "abas": [
+    {"id": "cadastro", "nome": "WhatsApp (cadastro)", "descricao": "Campanha da Meta que leva para o WhatsApp e busca cadastros.", "contem": ["CADASTRO_WHATSAPP"]},
+    {"id": "mensagem", "nome": "Mensagem", "descricao": "Campanhas da Meta de engajamento com mensagem no WhatsApp.", "contem": ["ENGAJAMENTO_MENSAGEM"]}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "desde": "2026-12-24",
+  "ate": "2026-12-27T21:34",
+  "grupo": "Turma Janeiro 2027",
+  "dias": {
+    "2026-12-24": {"meta": 2, "google": 1, "organico": 0, "grupo": {"meta": 0, "google": 0, "organico": 0}},
+    "2026-12-25": {"meta": 2, "google": 1, "organico": 1, "grupo": {"meta": 0, "google": 0, "organico": 1}},
+    "2026-12-26": {"meta": 1, "google": 0, "organico": 3, "grupo": {"meta": 0, "google": 0, "organico": 0}},
+    "2026-12-27": {"meta": 6, "google": 1, "organico": 0, "grupo": {"meta": 0, "google": 0, "organico": 0}}
+  }
+}

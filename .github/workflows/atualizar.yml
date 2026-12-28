@@ -38,7 +38,7 @@ on:
     - cron: "17 5 * * *"   # 02:17 em Brasilia: distribuicao
     - cron: "17 6 * * *"   # 03:17 em Brasilia: vendas e Black
     - cron: "17 7 * * *"   # 04:17 em Brasilia: leads e lancamento
-    - cron: "7 0,12,15,18,21 * * *"   # 9h07, 12h07, 15h07, 18h07 e 21h07 em Brasilia: so a Ingrid (tem o periodo "Hoje")
+    - cron: "7 0,12,15,18,21 * * *"   # 9h07, 12h07, 15h07, 18h07 e 21h07 em Brasilia: Ingrid e Krav Maga ABC (tem o periodo "Hoje")
     - cron: "41 10,13,16 * * *"   # 07:41, 10:41 e 13:41 em Brasilia: repescagem dos que nao foram gerados hoje
   workflow_dispatch:
     inputs:
@@ -94,7 +94,7 @@ jobs:
             "17 5 * * *") GRUPO=distribuicao ;;
             "17 6 * * *") GRUPO=vendas ;;
             "17 7 * * *") GRUPO=leads ;;
-            "7 0,12,15,18,21 * * *") DASHBOARD=clientes/ingrid-villarraso ;;
+            "7 0,12,15,18,21 * * *") DASHBOARD=clientes/ingrid-villarraso; DIURNO=krav-maga-abc ;;
             "41 10,13,16 * * *") GRUPO=atrasados ;;
           esac
           declare -A tipo=([distribuicao]= [vendas]= [black]= [funis]= [leads]= [lancamento]= [google]=)
@@ -130,6 +130,7 @@ jobs:
               *) for t in "${!tipo[@]}"; do tipo[$t]=todos; done; utrax=1 ;;
             esac
           fi
+          [ -n "${DIURNO:-}" ] && tipo[funis]="$DIURNO"   # funis que tambem atualizam de dia, por causa do periodo "Hoje"
           vazio=1
           echo "utrax=$utrax" >> "$GITHUB_OUTPUT"; echo "utrax: ${utrax:+performance/utrax}${utrax:-(nao roda)}"
           [ -n "$utrax" ] && vazio=0
@@ -210,6 +211,7 @@ jobs:
           GOOGLE_ADS_CLIENT_SECRET: ${{ secrets.GOOGLE_ADS_CLIENT_SECRET }}
           GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
           GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
+          SENHA_FUNIS_KRAV_MAGA_ABC: ${{ secrets.SENHA_FUNIS_KRAV_MAGA_ABC }}
           SENHA_FUNIS_UTRAX: ${{ secrets.SENHA_FUNIS_UTRAX }}   # U-TRAX (IDK): numeros sob NDA
           ALVO: ${{ steps.alvo.outputs.funis }}
         run: if [ "$ALVO" = todos ]; then python gerar_funis.py; else python gerar_funis.py $ALVO; fi  # ALVO pode ser uma lista de slugs

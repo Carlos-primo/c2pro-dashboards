@@ -34,6 +34,13 @@ Opcional: "gargalos": true  troca o funil de cada aba pelo funil com gargalos: c
           gargalo" e a visao geral ganha o quadro "Gargalos por funil". Referencias no template (REF_PADRAO); para trocar,
           {"ctr": 1.2, "carregamento": 75, ...} no lugar do true (U-TRAX, 27/11/2026).
 Opcional: "aba_inicial": "<id da aba>"  o dashboard abre nessa aba em vez da visao geral.
+Opcional: "google_resultado": "contatos"  a conversao do Google passa a ser contato (clique no botao do WhatsApp) em vez
+          de compra. Nao se soma com as conversas da Meta (Krav Maga ABC, 27/12/2026).
+Opcional: "resultados": [{"contem": ["TRECHO"], "resultado": "conversas"}]  fixa o tipo de resultado pelo nome da campanha.
+Opcional: "ignorar_eventos": ["leads"]  nao mostra esse evento da plataforma (no Krav Maga ABC, lead = entrou no grupo).
+Opcional: "fuso_exibicao": "America/Sao_Paulo"  hora mostrada na pagina, quando a conta de anuncio esta em outro fuso.
+Opcional: funis/<slug>/rastreio.json  quadro com as conversas reais do C2 Rastreio por dia e origem. So contagens, nunca
+          nome, telefone ou texto (o repositorio e publico).
           0 nos periodos = "Hoje": parcial, da meia-noite ate a hora da rodada, comparado com ontem inteiro.
 
 Tambem e o motor do clientes/<slug> com "modelo": "acompanhamento" (Ingrid Villarraso, 18/11/2026): o gerar.py
@@ -155,7 +162,7 @@ def metricas(linha):
         "faturamento": primeiro(valores, EVENTOS["compras"]),
     }
     for k, chaves in EVENTOS.items():
-        m[k] = primeiro(acoes, chaves)
+        m[k] = 0.0 if k in CFG.get("ignorar_eventos", []) else primeiro(acoes, chaves)
     return m
 
 
@@ -171,7 +178,11 @@ def resultados_das_campanhas(todas):
             votos.setdefault(a["campaign_id"], Counter())[r] += 1
     saida = {}
     for c in todas:
-        if c["id"] in votos:
+        fixo = next((x["resultado"] for x in CFG.get("resultados", [])
+                     if any(sem_acento(t) in sem_acento(c["name"]) for t in x["contem"])), None)
+        if fixo:
+            saida[c["id"]] = fixo
+        elif c["id"] in votos:
             saida[c["id"]] = votos[c["id"]].most_common(1)[0][0]
         else:
             t = tokens(c["name"])
@@ -298,6 +309,9 @@ def vazio_google(m):
     base.update({"gasto": int(m.get("costMicros", 0)) / 1e6, "impressoes": int(m.get("impressions", 0)),
                  "cliques": float(m.get("clicks", 0)), "compras": float(m.get("conversions", 0)),
                  "faturamento": float(m.get("conversionsValue", 0))})
+    if CFG.get("google_resultado"):  # conta sem venda: a conversao nao e compra e o valor dela nao e faturamento
+        base[CFG["google_resultado"]] = base["compras"]
+        base["compras"] = base["faturamento"] = 0.0
     return base
 
 
@@ -317,7 +331,8 @@ def juntar_google(periodos, campanhas, diario, dias):
                     cid = "g" + r["campaign"]["id"]
                     saida[cid] = m
                     campanhas[cid] = {"id": cid, "nome": r["campaign"]["name"], "status": r["campaign"]["status"],
-                                      "aba": "google", "publico": "", "resultado": "compras", "plataforma": "google"}
+                                      "aba": "google", "publico": "", "resultado": CFG.get("google_resultado", "compras"),
+                                      "plataforma": "google"}
             return saida
         novos = {}
         for k, p in periodos.items():
@@ -488,19 +503,28 @@ def gerar_cliente(slug, pasta="funis"):
                           "resultado": "compras"}
 
     abas = [{k: a.get(k, "") for k in ("id", "nome", "descricao")} for a in CFG["abas"]]
-    if tem_google:
+    if tem_google and CFG.get("google_resultado") == "contatos":
+        abas.append({"id": "google", "nome": "Google Ads",
+                     "descricao": "Campanhas do Google Ads. Contato = clique no botão do WhatsApp na página. Nem todo "
+                                  "clique vira conversa: as conversas reais estão no quadro do C2 Rastreio, na visão geral."})
+    elif tem_google:
         abas.append({"id": "google", "nome": "Google Ads",
                      "descricao": "Campanhas do Google Ads (pesquisa, geração de demanda e PMax). Conversão = compra "
                                   "registrada pela tag do Google; não tem visita à página, então a conversão é "
                                   "compras ÷ cliques."})
     abas.append({"id": "outras", "nome": "Outras", "descricao": "Campanhas que não entram em nenhum funil acima."})
 
+    rastreio = AQUI / pasta / slug / "rastreio.json"
     dados = {
         "nome": CFG["nome"], "subtitulo": CFG.get("subtitulo", ""),
         "conta": " + ".join(n for _, n in contas) if len(contas) > 1 else conta.get("name", ""),
         **({"conjuntos": conjuntos, "idade_maxima": CFG.get("idade_maxima", 65)} if CFG.get("quebras") else {}),
         **({"gargalos": CFG["gargalos"]} if CFG.get("gargalos") else {}),
-        "moeda": conta.get("currency", "BRL"), "gerado_em": agora.isoformat(timespec="minutes"),
+        **({"google_resultado": CFG["google_resultado"]} if CFG.get("google_resultado") else {}),
+        **({"sem_leads": True} if "leads" in CFG.get("ignorar_eventos", []) else {}),
+        **({"rastreio": json.loads(rastreio.read_text(encoding="utf-8"))} if rastreio.exists() else {}),
+        "moeda": conta.get("currency", "BRL"), "gerado_em": (agora.astimezone(ZoneInfo(CFG["fuso_exibicao"])) if CFG.get("fuso_exibicao")
+                                                                  else agora).isoformat(timespec="minutes"),
         "gasto_minimo_criativo": CFG.get("criativos_gasto_minimo", 10),
         "abas": abas, "aba_inicial": CFG.get("aba_inicial", "geral"),
         "periodo_inicial": str(CFG.get("periodo_inicial", "7")),

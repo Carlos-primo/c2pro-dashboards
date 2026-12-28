@@ -100,6 +100,11 @@ Roda às 3h (Brasília), junto com vendas. Senha: secret `SENHA_FUNIS_<SLUG>` no
 | Cliente | Link |
 |---|---|
 | U-TRAX (IDK, consultoria): as 2 contas, idade, gênero, posicionamento e alerta de idade dos conjuntos ativos; com senha | https://carlos-primo.github.io/c2pro-dashboards/funis/utrax/ |
+| Krav Maga ABC (Mário): Meta, Google e funil real no WhatsApp; com senha | https://carlos-primo.github.io/c2pro-dashboards/funis/krav-maga-abc/ |
+
+Opcionais do Krav Maga ABC (27/12/2026): `google_resultado`, `resultados`, `ignorar_eventos`, `fuso_exibicao` e o arquivo
+`rastreio.json` (conversas reais e entradas no grupo, do C2 Rastreio, só contagens, atualizado à mão). Também roda às 9h, 12h,
+15h, 18h e 21h, por causa do período "Hoje".
 
 Opcionais do config usados na U-TRAX (24/11/2026): `contas` (várias contas de anúncio num link só, cada campanha mostra a
 conta), `quebras` (idade, gênero e posicionamento em cada aba e na visão geral, mais o quadro "Idade dos conjuntos
