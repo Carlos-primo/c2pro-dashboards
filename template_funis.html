@@ -59,6 +59,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:20p
 .tile .lbl{font-size:13px;color:var(--t-muted);margin-bottom:10px}
 .tile .val{font:600 clamp(14px,calc(100cqi / (var(--n,8) * .62)),24px)/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--t-strong);letter-spacing:-.02em;white-space:nowrap}
 .tile.hero .val{color:var(--acc-h)}
+.rt-tit{font-size:15px;margin:18px 0 10px}
 .tile .extra{margin-top:8px;font:400 12px/1.4 var(--mono);color:var(--t-muted)}
 .delta{display:inline-block;margin-top:10px;font:500 12px/1 var(--mono);color:var(--t-faint)}
 .delta.pos{color:var(--pos)} .delta.neg{color:var(--neg)}
@@ -452,14 +453,15 @@ function visaoGeral(P, abas){
   const lista = todas.filter(x => STF === "todas" || (STF === "ativas") === ativa(x.id));
   const nomeAba = id => (D.abas.find(a => a.id === id) || {}).nome || "Outras";
 
-  return `<section>
+  return `${secaoRastreio()}
+  <section>
     <div class="tiles">
       ${tile("Valor usado", fmtMoeda(tot.gasto), delta(tot.gasto,totAnt.gasto,null), temG ? "Meta + Google" : "todas as campanhas", true)}
       ${temVenda ? tile("Compras", fmtInt(tot.compras), delta(tot.compras,totAnt.compras,"sobe"), temG ? "atribuídas (Meta + Google)" : "") : ""}
       ${temVenda ? tile("Faturamento atribuído", fmtMoeda(tot.faturamento), delta(tot.faturamento,totAnt.faturamento,"sobe"), temG ? `Meta ${fmtMoeda(meta.faturamento)} · Google ${fmtMoeda(tot.faturamento-meta.faturamento)}` : "pixel da Meta") : ""}
       ${temVenda ? tile("ROAS", xOu(tot.roas), delta(tot.roas,totAnt.roas,"sobe"), "faturamento ÷ valor usado") : ""}
       ${temVenda || temLead ? tile("Leads", fmtInt(tot.leads), delta(tot.leads,totAnt.leads,"sobe")) : ""}
-      ${temConv ? tile("Conversas no WhatsApp", fmtInt(tot.conversas), delta(tot.conversas,totAnt.conversas,"sobe"), D.google_resultado ? `Meta · custo por conversa ${moedaOu(div(meta.gasto, meta.conversas))}` : `custo por conversa ${moedaOu(div(tot.gasto, tot.conversas))}`) : ""}
+      ${temConv ? tile(D.google_resultado ? "Conversas no Meta" : "Conversas no WhatsApp", fmtInt(tot.conversas), delta(tot.conversas,totAnt.conversas,"sobe"), D.google_resultado ? `contadas pela Meta, sem o Google · custo ${moedaOu(div(meta.gasto, meta.conversas))}` : `custo por conversa ${moedaOu(div(tot.gasto, tot.conversas))}`) : ""}
       ${temCont ? tile("Contatos no Google", fmtInt(tot.contatos), delta(tot.contatos,totAnt.contatos,"sobe"), `cliques no botão do WhatsApp · custo ${moedaOu(div(tot.gasto-meta.gasto, tot.contatos))}`) : ""}
       ${tile("Cliques no link", fmtInt(tot.cliques), delta(tot.cliques,totAnt.cliques,"sobe"), `CTR ${pctOu(tot.ctr)} · CPC ${moedaOu(div(tot.gasto,tot.cliques))}`)}
       ${temVideo ? tile("ThruPlays", fmtInt(tot.thruplay), delta(tot.thruplay,totAnt.thruplay,"sobe"), `views de 3s ${fmtInt(tot.views)}`) : ""}
@@ -467,7 +469,6 @@ function visaoGeral(P, abas){
       ${temVenda ? tile("Taxa de carregamento", pctOu(meta.carreg), deltaPP(meta.carreg,metaAnt.carreg), "Meta (visitas ÷ cliques)") : ""}
     </div>
   </section>
-  ${secaoRastreio()}
   ${secaoGargalos(P, abas)}
   ${secaoConjuntos()}
   <section>
@@ -525,24 +526,29 @@ function secaoRastreio(){
     <td>${l.p.tem ? fmtInt(l.p.google.contatos) : "-"}</td>${cel(l,["google"])}<td>${fmtInt(l.x.organico)}</td><td class="hl">${fmtInt(gr(l.x,["organico"]))}</td>`;
   const total = ls => { const x = {grupo:{}}; ["meta","google","organico"].forEach(q => { x[q] = ls.reduce((s,l) => s + (l.x[q]||0), 0); x.grupo[q] = ls.reduce((s,l) => s + gr(l.x,[q]), 0); });
     return {x, p: {tem: ls.length > 0, meta: somar(ls.map(l => l.p.meta)), google: somar(ls.map(l => l.p.google))}}; };
-  const ok = L.filter(l => l.p.tem && !l.fora), T = total(ok), TT = total(L);
-  const conv = nr(TT.x, ADS), leads = gr(TT.x, ADS), org = gr(TT.x, ["organico"]);
-  const desde = `desde ${dataBR(X.desde)}`;
+  const ok = L.filter(l => l.p.tem && !l.fora), T = total(ok);
+  const TODOS = ["meta","google","organico"];
+  // Um bloco de cartões: g = gasto comparável, x = contagens do mesmo intervalo
+  const bloco = (titulo, x, g) => { const cont = nr(x, TODOS), lt = gr(x, TODOS), la = gr(x, ADS);
+    return `<h3 class="rt-tit">${titulo}</h3><div class="tiles">
+      ${tile("Custo por lead", g == null ? "-" : moedaOu(div(g, lt)), "", g == null ? "valor usado ainda não atualizado" : lt ? `${fmtMoeda(g)} ÷ ${fmtInt(lt)} lead${lt===1?"":"s"}` : `nenhum lead ainda · ${fmtMoeda(g)} usados`, true)}
+      ${tile("Leads", fmtInt(lt), "", `entraram no grupo · ${pctOu(div(lt*100, cont))} dos contatos`, true)}
+      ${tile("Contatos reais", fmtInt(cont), "", `Meta ${fmtInt(x.meta)} · Google ${fmtInt(x.google)} · sem origem ${fmtInt(x.organico)}`)}
+      ${tile("Custo por contato real", g == null ? "-" : moedaOu(div(g, cont)), "", "Meta + Google")}
+      ${tile("Só com anúncio identificado", g == null ? "-" : moedaOu(div(g, la)), "", `custo por lead · ${fmtInt(la)} de ${fmtInt(lt)} leads`)}
+    </div>`; };
+  const U = L[0], hojeOk = U.p.tem && !U.fora;
   return `<section>
-    <div class="sec-head"><div><h2>Funil real no WhatsApp (C2 Rastreio)</h2><p class="sub">Quem veio de anúncio, chamou de verdade e virou lead (entrou no grupo ${esc(X.grupo)}). De ${dataBR(X.desde)} até ${dataBRano(diaAte)} às ${hora}, sem acompanhar o filtro de período.</p></div></div>
-    <div class="tiles">
-      ${tile("Conversas reais de anúncio", fmtInt(conv), "", `Meta ${fmtInt(TT.x.meta)} · Google ${fmtInt(TT.x.google)} · ${desde}`)}
-      ${tile("Custo por conversa real", moedaOu(div(gasto(T, ADS), nr(T.x, ADS))), "", "Meta + Google")}
-      ${tile("Leads de anúncio", fmtInt(leads), "", `entraram no grupo · ${pctOu(div(leads*100, conv))} das conversas`, true)}
-      ${tile("Custo por lead", moedaOu(div(gasto(T, ADS), gr(T.x, ADS))), "", gr(T.x, ADS) ? "valor usado ÷ leads de anúncio" : `nenhum lead ainda · ${fmtMoeda(gasto(T, ADS))} usados`)}
-      ${tile("Leads sem anúncio", fmtInt(org), "", `orgânico · ${fmtInt(TT.x.organico)} conversas`)}
-    </div>
+    <div class="sec-head"><div><h2>Custo por lead (C2 Rastreio)</h2><p class="sub">Contato real = pessoa nova que escreveu no WhatsApp. Lead = entrou no grupo ${esc(X.grupo)}. Leitura de ${dataBR(X.desde)} até ${dataBRano(diaAte)} às ${hora}, sem acompanhar o filtro de período.</p></div></div>
+    ${bloco(`${dataBR(U.d)}, até ${hora}`, U.x, hojeOk ? gasto(U, ADS) : null)}
+    ${bloco(`${dataBR(X.desde)} a ${dataBR(ok.length ? ok[0].d : diaAte)}`, T.x, gasto(T, ADS))}
     <div class="card tbl-wrap quebra" style="margin-top:16px"><table>
       <thead><tr><th>Dia</th><th>Meta: conversas na plataforma</th><th>Meta: reais</th><th>Custo real</th><th>Meta: leads</th><th>Google: cliques no botão</th><th>Google: reais</th><th>Custo real</th><th>Google: leads</th><th>Orgânico: conversas</th><th>Orgânico: leads</th></tr></thead>
       <tbody>${L.map(l => `<tr>${corpo(l, dataBR(l.d) + (l.d === diaAte ? `<span class="st">até ${hora}</span>` : ""))}</tr>`).join("")}
         ${ok.length > 1 ? `<tr>${corpo(T, `<b>Total</b><span class="st">${ok.length} dias${ok.length < L.length ? ", só os completos" : ""}</span>`)}</tr>` : ""}</tbody></table></div>
     <p class="defs">Conversa real = pessoa nova que escreveu no WhatsApp. Lead = quem entrou no grupo ${esc(X.grupo)}, contado no dia da primeira mensagem: o número de um dia pode subir depois, quando a pessoa entrar.
-      A origem do Google só é identificada ${desde}, por isso o quadro começa nesse dia.</p>
+      O custo por lead divide todo o valor usado (Meta + Google) por todos os leads, com ou sem origem: parte de quem chega sem origem conta que viu o anúncio no Google.
+      Mensagem automática de empresa não entra. A origem do Google só é identificada desde ${dataBR(X.desde)}, por isso o quadro começa nesse dia.</p>
   </section>`;
 }
 
