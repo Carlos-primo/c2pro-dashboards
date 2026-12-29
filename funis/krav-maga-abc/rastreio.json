@@ -1,6 +1,6 @@
 {
   "desde": "2026-12-24",
-  "ate": "2026-12-28T20:10",
+  "ate": "2026-12-28T23:29",
   "grupo": "Turma Janeiro 2027",
   "dias": {
     "2026-12-24": {
@@ -44,11 +44,11 @@
       }
     },
     "2026-12-28": {
-      "meta": 4,
-      "google": 1,
+      "meta": 7,
+      "google": 3,
       "organico": 1,
       "grupo": {
-        "meta": 1,
+        "meta": 2,
         "google": 0,
         "organico": 1
       }
