@@ -63,7 +63,7 @@ var PAYLOAD={"sal": "xpX2CjdmtcfgAwp0/rewfA==", "iv": "boIVwqZl7a7+McGg", "ct": 
     botao.disabled = true; botao.textContent = 'Abrindo...';
     try {
       mostrar(await abrir(senha));
-      try { sessionStorage.setItem('c2pro-rm-base', senha); } catch(e) {}
+      try { (localStorage.getItem('c2pro-confiavel')?localStorage:sessionStorage).setItem('c2pro-rm-base', senha); } catch(e) {}
     } catch(e) {
       if (!silencioso) document.getElementById('erro').hidden = false;
     }
@@ -75,7 +75,7 @@ var PAYLOAD={"sal": "xpX2CjdmtcfgAwp0/rewfA==", "iv": "boIVwqZl7a7+McGg", "ct": 
     tentar(document.getElementById('senha').value.trim(), false);
   });
   var guardada = null;
-  try { guardada = sessionStorage.getItem('c2pro-rm-base'); } catch(e) {}
+  try { guardada = (sessionStorage.getItem('c2pro-rm-base')||localStorage.getItem('c2pro-rm-base')); } catch(e) {}
   if (guardada) tentar(guardada, true);
 })();
 </script>

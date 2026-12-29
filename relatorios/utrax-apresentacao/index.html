@@ -23,9 +23,9 @@ async function abrir(senha){
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
   const ch=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(P.sal),iterations:P.iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
   const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(P.iv)},ch,b(P.ct)));
-  try{sessionStorage.setItem('c2pro-utrax-perf',senha)}catch(_){}
+  try{(localStorage.getItem('c2pro-confiavel')?localStorage:sessionStorage).setItem('c2pro-utrax-perf',senha)}catch(_){}
   document.open();document.write(html);document.close();
 }
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();abrir(document.getElementById('s').value).catch(()=>{document.getElementById('e').textContent='Senha incorreta.'})});
-try{const g=sessionStorage.getItem('c2pro-utrax-perf');if(g)abrir(g).catch(()=>{})}catch(_){}
+try{const g=(sessionStorage.getItem('c2pro-utrax-perf')||localStorage.getItem('c2pro-utrax-perf'));if(g)abrir(g).catch(()=>{})}catch(_){}
 </script></body></html>

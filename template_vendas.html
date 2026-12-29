@@ -219,7 +219,8 @@ const app = document.getElementById("app");
 const payload = JSON.parse(document.getElementById("payload").textContent);
 // Aba Distribuição: o template de distribuição vem como texto (sem dados) e os dados vêm do payload decifrado.
 const TEMPLATE_DIST = __TEMPLATE_DIST__;
-const CHAVE_SENHA = "c2pro-vendas-senha";
+const CHAVE_SENHA = "c2pro-vendas-senha:" + location.pathname.replace(/index\.html$/, "");  // uma senha por dashboard
+try { if (!localStorage.getItem(CHAVE_SENHA) && localStorage.getItem("c2pro-vendas-senha")) localStorage.setItem(CHAVE_SENHA, localStorage.getItem("c2pro-vendas-senha")); } catch(_) {}
 
 // ---------- formatação pt-BR ----------
 let MOEDA = "BRL";

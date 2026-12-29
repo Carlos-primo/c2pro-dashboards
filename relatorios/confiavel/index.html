@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>C2Pro · Computador confiável</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#05070A;color:#C9D2DD;font:16px/1.5 Inter,Arial,sans-serif}
+main{width:min(420px,90vw);box-sizing:border-box;padding:32px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:#0A0E14}
+h1{font-size:24px;margin:0 0 8px;color:#F2F6FA}p{margin:0 0 20px}
+button{width:100%;padding:13px;font:600 16px Inter,Arial;border:0;border-radius:12px;background:#00D8F5;color:#00171C;cursor:pointer}
+button.b{background:none;color:#9AA6B6;border:1px solid rgba(255,255,255,.12)}</style></head><body>
+<main><h1 id="t"></h1><p id="p"></p><button id="b"></button></main>
+<script>
+// Nenhuma senha fica nesta pagina. Ela so liga ou desliga o "lembrar" deste navegador.
+var F='c2pro-confiavel',el=function(i){return document.getElementById(i)};
+function ver(){var on=localStorage.getItem(F);
+  el('t').textContent=on?'Este computador é confiável':'Confiar neste computador?';
+  el('p').textContent=on?'Os dashboards da C2Pro lembram a senha neste navegador.':'Os dashboards passam a lembrar a senha neste navegador depois da primeira vez. Use só em computador seu.';
+  el('b').textContent=on?'Esquecer este computador':'Confiar neste computador';el('b').className=on?'b':'';}
+el('b').onclick=function(){
+  if(localStorage.getItem(F)){Object.keys(localStorage).forEach(function(k){if(k===F||localStorage.getItem('c2pro-lista')&&JSON.parse(localStorage.getItem('c2pro-lista')).indexOf(k)>-1||/^c2pro-.*senha/.test(k)||/^c2pro-(passagem|utrax|bjj|idk|evaldt|rm|bastidores|atento|debora|earq|plano|mariana|comercial|relatorio)/.test(k))localStorage.removeItem(k)});localStorage.removeItem('c2pro-lista');sessionStorage.clear();}
+  else localStorage.setItem(F,'1');ver();};
+addEventListener('message',function(e){
+  if(e.origin!=='null'&&e.origin!=='file://')return;
+  var s=e.data&&e.data.c2proSenhas;if(!s||typeof s!=='object')return;
+  var ks=Object.keys(s).filter(function(k){return /^c2pro-/.test(k)&&typeof s[k]==='string'});
+  ks.forEach(function(k){localStorage.setItem(k,s[k])});localStorage.setItem('c2pro-lista',JSON.stringify(ks));localStorage.setItem(F,'1');ver();
+  e.source.postMessage({c2proOk:ks.length},'*');});
+if(window.opener)window.opener.postMessage({c2proPronto:1},'*');
+ver();
+</script></body></html>

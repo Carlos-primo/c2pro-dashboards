@@ -253,7 +253,8 @@ tr.ruim td .lnk{color:var(--t-body)}
 const app = document.getElementById("app");
 const tip = document.getElementById("tip");
 const payload = JSON.parse(document.getElementById("payload").textContent);
-const CHAVE_SENHA = "c2pro-funis-senha";
+const CHAVE_SENHA = "c2pro-funis-senha:" + location.pathname.replace(/index\.html$/, "");  // uma senha por dashboard
+try { if (!localStorage.getItem(CHAVE_SENHA) && localStorage.getItem("c2pro-funis-senha")) localStorage.setItem(CHAVE_SENHA, localStorage.getItem("c2pro-funis-senha")); } catch(_) {}
 const mem = { get(k){ try { return localStorage.getItem(k); } catch(_) { return null; } },
               set(k,v){ try { localStorage.setItem(k,v); } catch(_){} } };
 
