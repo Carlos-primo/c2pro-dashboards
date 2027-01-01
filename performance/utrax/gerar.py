@@ -197,7 +197,61 @@ def buscar_meta(cfg, periodos):
             })
         contas.append({"id": act, "nome": conta["nome"], "gasto_periodo": gasto_periodo, "funil_periodo": funil_periodo,
                        "campanhas": campanhas})
-    return {"buscado_em": agora().isoformat(timespec="minutes"), "contas": contas}
+    return {"buscado_em": agora().isoformat(timespec="minutes"), "contas": contas, "teste": buscar_teste(get, cfg)}
+
+
+def buscar_teste(get, cfg):
+    """Campanhas de janeiro, uma por produto: situação e números por dia desde o início do teste."""
+    teste = cfg.get("produtos_teste") or {}
+    itens = teste.get("itens", [])
+    ids = [i for it in itens for i in it["campanhas"]]
+    if not ids:
+        return {}
+    filtro = json.dumps([{"field": "campaign.id", "operator": "IN", "value": ids}])
+    anuncios = get(f"{teste['conta']}/ads", filtering=filtro, limit=200,
+                   fields="effective_status,campaign{id}").get("data", [])
+    hoje, linhas = agora().date().isoformat(), []
+    if hoje >= teste["inicio"]:
+        linhas = get(f"{teste['conta']}/insights", level="campaign", filtering=filtro, limit=500, time_increment=1,
+                     time_range=json.dumps({"since": teste["inicio"], "until": hoje}),
+                     fields="campaign_id,spend,impressions,inline_link_clicks,actions").get("data", [])
+    saida = {}
+    for it in itens:
+        meus = [a for a in anuncios if a["campaign"]["id"] in it["campanhas"]]
+        dias = {}
+        for l in linhas:
+            if l["campaign_id"] not in it["campanhas"]:
+                continue
+            d = dias.setdefault(l["date_start"], {"gasto": 0, "cliques": 0, "visitas": 0})
+            d["gasto"] += num(l.get("spend"))
+            d["cliques"] += num(l.get("inline_link_clicks"))
+            d["visitas"] += acao(l.get("actions"), "landing_page_view")
+        saida[it["id"]] = {"anuncios": len(meus), "dias": dias,
+                           "no_ar": sum(a["effective_status"] == "ACTIVE" for a in meus),
+                           "reprovados": sum(a["effective_status"] == "DISAPPROVED" for a in meus)}
+    return saida
+
+
+def montar_produtos(cfg, hub, meta):
+    """Junta Meta (gasto, cliques, visitas) e HubSpot (leads, qualificados) de cada campanha de janeiro."""
+    teste, produtos = cfg.get("produtos_teste") or {}, []
+    for it in teste.get("itens", []):
+        m = (meta.get("teste") or {}).get(it["id"], {})
+        h = hub.get("produtos", {}).get(it["id"]) or {}
+        dm, dh = m.get("dias", {}), h.get("dias") or {}
+        dias = [{"data": d, **{k: dm.get(d, {}).get(k, 0) for k in ("gasto", "cliques", "visitas")},
+                 "leads": dh.get(d, {}).get("leads", 0), "qualificados": dh.get(d, {}).get("qualificados", 0)}
+                for d in sorted(set(dm) | set(dh), reverse=True)]
+        no_ar = sum(d["gasto"] > 0 for d in dias)
+        gasto, leads, qual = sum(d["gasto"] for d in dias), h.get("leads"), h.get("qualificados")
+        produtos.append({
+            **it, "anuncios": m.get("anuncios"), "anuncios_no_ar": m.get("no_ar"), "reprovados": m.get("reprovados"),
+            "dias": dias, "dias_no_ar": no_ar, "meta_acumulada": no_ar * teste.get("meta_qualificados_dia", 1),
+            "gasto": gasto, "cliques": sum(d["cliques"] for d in dias), "visitas": sum(d["visitas"] for d in dias),
+            "leads": leads, "qualificados": qual,
+            "custo_lead": gasto / leads if leads and gasto else None,
+            "custo": gasto / qual if qual and gasto else None})
+    return produtos
 
 
 def status_api():
@@ -319,6 +373,7 @@ def main():
         leads = sum(hub["leads_criados_no_periodo"].get(chave, {}).values())
         cplq[chave] = {"rotulo": p["rotulo"], "since": p["since"], "until": p["until"],
                        "gasto": gasto, "qualificados": qual, "leads": leads,
+                       "marcados": hub.get("qualificados_marcados_no_periodo", {}).get(chave),
                        "custo": (gasto / qual) if qual else None,
                        "custo_por_lead": (gasto / leads) if leads else None}
 
@@ -331,6 +386,7 @@ def main():
         "meta": meta,
         "hubspot": hub,
         "cplq": cplq,
+        "produtos": montar_produtos(cfg, hub, meta),
         "meta_funil": {k: {m: sum(c.get("funil_periodo", {}).get(k, {}).get(m, 0) for c in meta["contas"])
                            for m in ("gasto", "impressoes", "cliques", "visitas_pagina", "leads_formulario",
                                      "conversas", "checkouts", "compras")}

@@ -1,6 +1,7 @@
 # Tarefa agendada na nuvem do Claude: números do HubSpot da U-TRAX
 
-- **Quando:** todo dia às 06h30 de Brasília (cron `30 9 * * *` em UTC).
+- **Quando:** todo dia às 06h30 de Brasília, e de novo às 20h30 pela tarefa do relatório do fim do dia,
+  que segue estas mesmas instruções e depois passa as contagens das campanhas ao gestor de tráfego.
 - **Repositório:** `Carlos-primo/c2pro-dashboards`, com permissão de push na `main`.
 - **Conector:** HubSpot (conta 51344730), só leitura.
 - **O que acontece depois:** o push de `performance/utrax/selado/dados_hubspot.json.enc` dispara o
@@ -42,6 +43,13 @@ Regras:
    h) SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE dealstage IN ('1367777584','1368002360','1386928015') AND closedate >= 'INI' AND closedate <= 'FIM' GROUP BY pipeline, dealstage
    i) SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' GROUP BY pipeline, dealstage
    j) SELECT DATE_TRUNC(closedate, 'MONTH'), COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' AND closedate >= '2026-01-01' GROUP BY DATE_TRUNC(closedate, 'MONTH')
+   Campanhas de janeiro (a data 2027-01-02 é fixa; no máximo 2 dimensões por GROUP BY):
+   k1) SELECT origem_do_lead, DATE_TRUNC(hs_createdate, 'DAY'), COUNT(*) FROM LEAD WHERE hs_createdate >= '2027-01-02' AND origem_do_lead IN ('lp-imersoes-checkout','planejamento-2027-utrax','lp-metodo-3x3-checkout') GROUP BY origem_do_lead, DATE_TRUNC(hs_createdate, 'DAY')
+   k2) SELECT origem_do_lead, DATE_TRUNC(hs_createdate, 'DAY'), COUNT(*) FROM LEAD WHERE hs_createdate >= '2027-01-02' AND origem_do_lead IN ('lp-imersoes-checkout','planejamento-2027-utrax','lp-metodo-3x3-checkout') AND hs_lead_name LIKE '%teste%' GROUP BY origem_do_lead, DATE_TRUNC(hs_createdate, 'DAY')
+   k3) SELECT origem_do_lead, DATE_TRUNC(hs_v2_date_entered_qualified_stage_id_233247981, 'DAY'), COUNT(*) FROM LEAD WHERE hs_createdate >= '2027-01-02' AND origem_do_lead IN ('lp-imersoes-checkout','planejamento-2027-utrax','lp-metodo-3x3-checkout') AND hs_v2_date_entered_qualified_stage_id_233247981 >= '2027-01-02' AND hs_pipeline_stage != 'unqualified-stage-id' GROUP BY origem_do_lead, DATE_TRUNC(hs_v2_date_entered_qualified_stage_id_233247981, 'DAY')
+   k4) SELECT origem_do_lead, DATE_TRUNC(hs_v2_date_entered_qualified_stage_id_233247981, 'DAY'), COUNT(*) FROM LEAD WHERE hs_createdate >= '2027-01-02' AND origem_do_lead IN ('lp-imersoes-checkout','planejamento-2027-utrax','lp-metodo-3x3-checkout') AND hs_v2_date_entered_qualified_stage_id_233247981 >= '2027-01-02' AND hs_pipeline_stage != 'unqualified-stage-id' AND hs_lead_name LIKE '%teste%' GROUP BY origem_do_lead, DATE_TRUNC(hs_v2_date_entered_qualified_stage_id_233247981, 'DAY')
+   m7, m30, mm) SELECT hs_pipeline_stage, COUNT(*) FROM LEAD WHERE hs_v2_date_entered_qualified_stage_id_233247981 >= 'D7' GROUP BY hs_pipeline_stage   (e de novo com D30 e com INI)
+   "Dataset is empty" nessas consultas quer dizer zero, não é erro.
 
 4. Monte o arquivo /tmp/utrax/dados_hubspot.json (FORA do repositório) seguindo EXATAMENTE a estrutura de
    performance/utrax/dados_hubspot.modelo.json (mesmas chaves, mesma ordem, mesmos tipos), sem a chave "_modelo":
@@ -71,6 +79,12 @@ Regras:
      "aberto_total": (i) só linhas com contagem > 0 (as três listas no formato de negocios_por_etapa),
      "aberto_sem_data": {"qtd": total de contagens de (i) - total de (j), "valor": soma de valores de (i) - soma de (j),
      "regra": copie do modelo}}
+   - produtos: "since" e "regra" copiados do modelo; origem lp-imersoes-checkout = imersao,
+     planejamento-2027-utrax = planejamento, lp-metodo-3x3-checkout = metodo3x3. Por produto e por dia:
+     leads = k1 - k2, qualificados = k3 - k4. "dias" só com os dias em que algum dos dois é maior que 0;
+     "leads" e "qualificados" do produto = soma dos dias. Sem nada: 0, 0 e dias {}.
+   - qualificados_marcados_no_periodo: {"7d": (m7), "30d": (m30), "mes": (mm)}, somando todas as etapas menos
+     unqualified-stage-id.
 
 5. Confira antes de lacrar:
    - python -c "import json; json.load(open('/tmp/utrax/dados_hubspot.json', encoding='utf-8'))" passa;

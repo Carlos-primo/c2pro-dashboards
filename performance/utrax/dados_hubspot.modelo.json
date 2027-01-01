@@ -118,7 +118,12 @@
   "aberto_no_mes": "SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' AND closedate >= '<primeiro dia do mês>' AND closedate <= '<último dia do mês>' GROUP BY pipeline, dealstage",
   "fechado_no_mes": "SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE dealstage IN ('1367777584','1368002360','1386928015') AND closedate >= '<primeiro dia do mês>' AND closedate <= '<último dia do mês>' GROUP BY pipeline, dealstage",
   "aberto_total": "SELECT pipeline, dealstage, COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' GROUP BY pipeline, dealstage",
-  "aberto_por_mes_previsto": "SELECT DATE_TRUNC(closedate, 'MONTH'), COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' AND closedate >= '2026-01-01' GROUP BY DATE_TRUNC(closedate, 'MONTH')  (aberto_sem_data = total aberto menos a soma desta consulta)"
+  "aberto_por_mes_previsto": "SELECT DATE_TRUNC(closedate, 'MONTH'), COUNT(*), SUM(amount_in_home_currency) FROM DEAL WHERE hs_is_closed = 'false' AND closedate >= '2026-01-01' GROUP BY DATE_TRUNC(closedate, 'MONTH')  (aberto_sem_data = total aberto menos a soma desta consulta)",
+  "produtos_leads": "SELECT origem_do_lead, DATE_TRUNC(hs_createdate, 'DAY'), COUNT(*) FROM LEAD WHERE hs_createdate >= '2027-01-02' AND origem_do_lead IN ('lp-imersoes-checkout','planejamento-2027-utrax','lp-metodo-3x3-checkout') GROUP BY origem_do_lead, DATE_TRUNC(hs_createdate, 'DAY')",
+  "produtos_leads_teste": "SELECT origem_do_lead, DATE_TRUNC(hs_createdate, 'DAY'), COUNT(*) FROM LEAD WHERE hs_createdate >= '2027-01-02' AND origem_do_lead IN ('lp-imersoes-checkout','planejamento-2027-utrax','lp-metodo-3x3-checkout') AND hs_lead_name LIKE '%teste%' GROUP BY origem_do_lead, DATE_TRUNC(hs_createdate, 'DAY')  (subtrair)",
+  "produtos_qualificados": "SELECT origem_do_lead, DATE_TRUNC(hs_v2_date_entered_qualified_stage_id_233247981, 'DAY'), COUNT(*) FROM LEAD WHERE hs_createdate >= '2027-01-02' AND origem_do_lead IN ('lp-imersoes-checkout','planejamento-2027-utrax','lp-metodo-3x3-checkout') AND hs_v2_date_entered_qualified_stage_id_233247981 >= '2027-01-02' AND hs_pipeline_stage != 'unqualified-stage-id' GROUP BY origem_do_lead, DATE_TRUNC(hs_v2_date_entered_qualified_stage_id_233247981, 'DAY')",
+  "produtos_qualificados_teste": "SELECT origem_do_lead, DATE_TRUNC(hs_v2_date_entered_qualified_stage_id_233247981, 'DAY'), COUNT(*) FROM LEAD WHERE hs_createdate >= '2027-01-02' AND origem_do_lead IN ('lp-imersoes-checkout','planejamento-2027-utrax','lp-metodo-3x3-checkout') AND hs_v2_date_entered_qualified_stage_id_233247981 >= '2027-01-02' AND hs_pipeline_stage != 'unqualified-stage-id' AND hs_lead_name LIKE '%teste%' GROUP BY origem_do_lead, DATE_TRUNC(hs_v2_date_entered_qualified_stage_id_233247981, 'DAY')  (subtrair)",
+  "qualificados_marcados_no_periodo": "SELECT hs_pipeline_stage, COUNT(*) FROM LEAD WHERE hs_v2_date_entered_qualified_stage_id_233247981 >= '<since>' GROUP BY hs_pipeline_stage  (somar todas as etapas menos unqualified-stage-id)"
  },
  "oportunidades_mes": {
   "mes": "AAAA-MM",
@@ -154,6 +159,30 @@
    "valor": 0,
    "regra": "Negócios em aberto sem data de fechamento prevista (todos os abertos menos os que têm closedate no mês ou depois)."
   }
+ },
+ "produtos": {
+  "since": "2027-01-02",
+  "regra": "Leads criados a partir de 02/01/2027 com a origem da página do produto, menos os que têm \"teste\" no nome. Qualificado = entrou na etapa Qualificado do HubSpot e não foi desqualificado depois, contado no dia em que foi marcado. dias = {\"AAAA-MM-DD\": {\"leads\": n, \"qualificados\": n}}, só dias com algum número.",
+  "imersao": {
+   "leads": 0,
+   "qualificados": 0,
+   "dias": {}
+  },
+  "planejamento": {
+   "leads": 0,
+   "qualificados": 0,
+   "dias": {}
+  },
+  "metodo3x3": {
+   "leads": 0,
+   "qualificados": 0,
+   "dias": {}
+  }
+ },
+ "qualificados_marcados_no_periodo": {
+  "7d": 0,
+  "30d": 0,
+  "mes": 0
  },
  "_modelo": "Modelo do dados_hubspot.json (estrutura exata que o gerar.py lê). Valores zerados de propósito: este arquivo é público. O arquivo de verdade vai lacrado em selado/dados_hubspot.json.enc. Ao gerar o arquivo de verdade, remova esta chave _modelo."
 }
