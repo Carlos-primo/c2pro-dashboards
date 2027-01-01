@@ -200,6 +200,57 @@ def buscar_meta(cfg, periodos):
     return {"buscado_em": agora().isoformat(timespec="minutes"), "contas": contas, "teste": buscar_teste(get, cfg)}
 
 
+def baixar_miniaturas(anuncios):
+    """Miniatura de cada criativo embutida em base64: o endereço da Meta vence, e a página fica no ar o dia todo."""
+    import requests
+    thumbs = {}
+    for a in anuncios:
+        cr = a.get("creative") or {}
+        if not cr.get("thumbnail_url") or cr.get("id") in thumbs:
+            continue
+        try:
+            r = requests.get(cr["thumbnail_url"], timeout=30)
+            tipo = r.headers.get("content-type", "")
+            if r.ok and tipo.startswith("image/"):
+                thumbs[cr["id"]] = f"data:{tipo};base64," + base64.b64encode(r.content).decode()
+        except requests.RequestException:
+            pass  # sem miniatura, a página mostra o espaço vazio e mantém o link
+    return thumbs
+
+
+def detalhar(anuncios, por_ad, thumbs):
+    """Conjuntos e criativos de uma campanha. O mesmo criativo (mesmo nome) roda em vários conjuntos: aqui vira um só.
+    Anúncio desligado que nunca gastou no período fica de fora."""
+    conjuntos, criativos = {}, {}
+    for a in anuncios:
+        l, cj, cr = por_ad.get(a["id"], {}), a["adset"], a.get("creative") or {}
+        ligado = a["effective_status"] not in ("PAUSED", "ADSET_PAUSED", "CAMPAIGN_PAUSED", "ARCHIVED", "DELETED")
+        if not ligado and not num(l.get("spend")):
+            continue
+        acts = l.get("actions")
+        n = {"gasto": num(l.get("spend")), "impressoes": num(l.get("impressions")),
+             "cliques": num(l.get("inline_link_clicks")), "visitas": acao(acts, "landing_page_view"),
+             "leads": acao(acts, "lead") or acao(acts, "offsite_conversion.fb_pixel_lead"),
+             "video3s": acao(acts, "video_view")}
+        zero = dict.fromkeys(n, 0)
+        c = conjuntos.setdefault(cj["id"], {"nome": cj["name"], "status": cj.get("effective_status"), "anuncios": 0, **zero})
+        k = criativos.setdefault(a["name"], {
+            "nome": a["name"], "thumb": thumbs.get(cr.get("id"), ""), "instagram": "", "previa": "",
+            "conjuntos": 0, "no_ar": 0, "reprovados": 0, **zero})
+        c["anuncios"] += 1
+        k["conjuntos"] += 1
+        k["no_ar"] += a["effective_status"] == "ACTIVE"
+        k["reprovados"] += a["effective_status"] == "DISAPPROVED"
+        k["thumb"] = k["thumb"] or thumbs.get(cr.get("id"), "")
+        k["instagram"] = k["instagram"] or cr.get("instagram_permalink_url") or ""
+        k["previa"] = k["previa"] or a.get("preview_shareable_link") or ""
+        for m, v in n.items():
+            c[m] += v
+            k[m] += v
+    ordem = lambda x: (-x["gasto"], x["nome"])
+    return {"conjuntos": sorted(conjuntos.values(), key=ordem), "criativos": sorted(criativos.values(), key=ordem)}
+
+
 def buscar_teste(get, cfg):
     """Campanhas de janeiro, uma por produto: situação e números por dia desde o início do teste."""
     teste = cfg.get("produtos_teste") or {}
@@ -209,12 +260,20 @@ def buscar_teste(get, cfg):
         return {}
     filtro = json.dumps([{"field": "campaign.id", "operator": "IN", "value": ids}])
     anuncios = get(f"{teste['conta']}/ads", filtering=filtro, limit=200,
-                   fields="effective_status,campaign{id}").get("data", [])
-    hoje, linhas = agora().date().isoformat(), []
+                   fields="name,effective_status,preview_shareable_link,campaign{id},"
+                          "adset{id,name,daily_budget,effective_status},"
+                          "creative.thumbnail_width(320).thumbnail_height(320)"
+                          "{id,thumbnail_url,instagram_permalink_url}").get("data", [])
+    hoje, linhas, por_ad = agora().date().isoformat(), [], {}
     if hoje >= teste["inicio"]:
         linhas = get(f"{teste['conta']}/insights", level="campaign", filtering=filtro, limit=500, time_increment=1,
                      time_range=json.dumps({"since": teste["inicio"], "until": hoje}),
                      fields="campaign_id,spend,impressions,inline_link_clicks,actions").get("data", [])
+        por_ad = {l["ad_id"]: l for l in get(
+            f"{teste['conta']}/insights", level="ad", filtering=filtro, limit=500,
+            time_range=json.dumps({"since": teste["inicio"], "until": hoje}),
+            fields="ad_id,spend,impressions,inline_link_clicks,actions").get("data", [])}
+    thumbs = baixar_miniaturas(anuncios)
     saida = {}
     for it in itens:
         meus = [a for a in anuncios if a["campaign"]["id"] in it["campanhas"]]
@@ -222,11 +281,12 @@ def buscar_teste(get, cfg):
         for l in linhas:
             if l["campaign_id"] not in it["campanhas"]:
                 continue
-            d = dias.setdefault(l["date_start"], {"gasto": 0, "cliques": 0, "visitas": 0})
+            d = dias.setdefault(l["date_start"], {"gasto": 0, "impressoes": 0, "cliques": 0, "visitas": 0})
             d["gasto"] += num(l.get("spend"))
+            d["impressoes"] += num(l.get("impressions"))
             d["cliques"] += num(l.get("inline_link_clicks"))
             d["visitas"] += acao(l.get("actions"), "landing_page_view")
-        saida[it["id"]] = {"anuncios": len(meus), "dias": dias,
+        saida[it["id"]] = {"anuncios": len(meus), "dias": dias, "detalhe": detalhar(meus, por_ad, thumbs),
                            "no_ar": sum(a["effective_status"] == "ACTIVE" for a in meus),
                            "reprovados": sum(a["effective_status"] == "DISAPPROVED" for a in meus)}
     return saida
@@ -239,15 +299,17 @@ def montar_produtos(cfg, hub, meta):
         m = (meta.get("teste") or {}).get(it["id"], {})
         h = hub.get("produtos", {}).get(it["id"]) or {}
         dm, dh = m.get("dias", {}), h.get("dias") or {}
-        dias = [{"data": d, **{k: dm.get(d, {}).get(k, 0) for k in ("gasto", "cliques", "visitas")},
+        dias = [{"data": d, **{k: dm.get(d, {}).get(k, 0) for k in ("gasto", "impressoes", "cliques", "visitas")},
                  "leads": dh.get(d, {}).get("leads", 0), "qualificados": dh.get(d, {}).get("qualificados", 0)}
                 for d in sorted(set(dm) | set(dh), reverse=True)]
         no_ar = sum(d["gasto"] > 0 for d in dias)
         gasto, leads, qual = sum(d["gasto"] for d in dias), h.get("leads"), h.get("qualificados")
         produtos.append({
             **it, "anuncios": m.get("anuncios"), "anuncios_no_ar": m.get("no_ar"), "reprovados": m.get("reprovados"),
+            "detalhe": m.get("detalhe") or {"conjuntos": [], "criativos": []},
             "dias": dias, "dias_no_ar": no_ar, "meta_acumulada": no_ar * teste.get("meta_qualificados_dia", 1),
             "gasto": gasto, "cliques": sum(d["cliques"] for d in dias), "visitas": sum(d["visitas"] for d in dias),
+            "impressoes": sum(d["impressoes"] for d in dias),
             "leads": leads, "qualificados": qual,
             "custo_lead": gasto / leads if leads and gasto else None,
             "custo": gasto / qual if qual and gasto else None})
@@ -383,7 +445,7 @@ def main():
         "hoje": hoje.isoformat(),
         "aviso_meta": aviso_meta,
         "config": cfg,
-        "meta": meta,
+        "meta": {k: v for k, v in meta.items() if k != "teste"},
         "hubspot": hub,
         "cplq": cplq,
         "produtos": montar_produtos(cfg, hub, meta),
