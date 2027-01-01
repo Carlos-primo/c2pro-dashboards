@@ -316,10 +316,16 @@ def montar_produtos(cfg, hub, meta):
     return produtos
 
 
-def status_api():
+def status_api(senha):
     """Endpoint do n8n das tarefas (POST grava, GET lê). Sem UTRAX_STATUS_CHAVE, tarefas só leitura."""
     chave = os.environ.get("UTRAX_STATUS_CHAVE", "").strip()
-    return {"url": STATUS_URL, "chave": chave} if chave else None
+    if chave:
+        return {"url": STATUS_URL, "chave": chave}
+    # Sem o secret: a chave lacrada deixa a página só LER as baixas (CS Bia grava na tabela do n8n), sem editar.
+    if not (selar.SELADO / "chave-status-tarefas.txt.enc").exists():
+        return None
+    chave = selar.abrir_arquivo("chave-status-tarefas.txt", senha).decode("utf-8").strip()
+    return {"url": STATUS_URL, "chave": chave, "so_leitura": True}
 
 
 # ------------------------------------------------------------------ tarefas
@@ -456,7 +462,7 @@ def main():
         "tarefas": preparar_tarefas(tarefas, hoje),
         "tarefas_atualizado_em": tarefas.get("atualizado_em"),
         "jornada": jornada,
-        "status_api": status_api(),
+        "status_api": status_api(senha),
     }
     js = json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
     tokens = (AQUI / "tokens.css").read_text(encoding="utf-8")
@@ -477,7 +483,7 @@ def main():
     p = cfg.get("periodo_principal", "30d")
     print(f"U-TRAX performance gerado em {saida / 'index.html'} ({dados['gerado_em']}).")
     print(f"HubSpot de {hub.get('atualizado_em')} | Meta de {meta.get('buscado_em')}"
-          f" | tarefas: {len(dados['tarefas'])} | edição de status: {'ligada' if dados['status_api'] else 'só leitura'}")
+          f" | tarefas: {len(dados['tarefas'])} | edição de status: {'ligada' if dados['status_api'] and not dados['status_api'].get('so_leitura') else 'só leitura'}")
     if aviso_meta:
         print("Aviso:", aviso_meta)
     # Só no log do Actions (repositório público): nenhum valor em reais, só se deu certo.

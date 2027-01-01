@@ -51,4 +51,5 @@ Trocou o secret `SENHA_UTRAX_PERFORMANCE`? Os lacres antigos não abrem mais. Ro
 No build automático as tarefas saem **só leitura**. Para ligar a edição de status: criar o secret
 `UTRAX_STATUS_CHAVE` com a mesma chave do fluxo n8n "[Claude] U-TRAX - Status das tarefas do dashboard"
 (a do PC fica em `pessoal/idk-brasil/chave-status-tarefas.txt`). O passo do workflow já lê esse secret;
-sem ele, só leitura. A chave vai só dentro da página criptografada. O n8n já aceita `carlos-primo.github.io`.
+sem ele, só leitura: a página lê as baixas da tabela do n8n com a chave lacrada em
+`selado/chave-status-tarefas.txt.enc` (a CS Bia grava ali quando um acesso é liberado). A chave vai só dentro da página criptografada. O n8n já aceita `carlos-primo.github.io`.
