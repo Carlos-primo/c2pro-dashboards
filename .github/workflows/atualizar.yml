@@ -27,7 +27,8 @@
 # U-TRAX performance (performance/utrax -> /relatorios/utrax-performance/): SENHA_UTRAX_PERFORMANCE (abre os lacres
 # e protege a pagina) e, opcional, UTRAX_STATUS_CHAVE (tarefas editaveis). Gera quando a tarefa da nuvem do Claude
 # da push no HubSpot lacrado (gatilho push abaixo), na repescagem se ainda nao gerou no dia, no grupo "todos"
-# e na hora com dashboard=performance/utrax. Ver performance/utrax/README.md.
+# e na hora com dashboard=performance/utrax. Ver performance/utrax/README.md. O trafego em funil
+# (/relatorios/utrax-trafego/) sai junto e tambem no horario diurno; na hora: dashboard=relatorios/utrax-trafego.
 
 name: Atualizar dashboards
 # Titulo da rodada mostra qual dashboard foi pedido, pra achar no historico do Actions.
@@ -75,7 +76,7 @@ jobs:
     # Um gerador com erro nao trava os outros (continue-on-error); o job publicar marca a execucao como falha no fim.
     outputs:
       vazio: ${{ steps.alvo.outputs.vazio }}
-      falhou: ${{ steps.distribuicao.outcome == 'failure' || steps.vendas.outcome == 'failure' || steps.black.outcome == 'failure' || steps.funis.outcome == 'failure' || steps.leads.outcome == 'failure' || steps.lancamento.outcome == 'failure' || steps.google.outcome == 'failure' || steps.utrax.outcome == 'failure' }}
+      falhou: ${{ steps.distribuicao.outcome == 'failure' || steps.vendas.outcome == 'failure' || steps.black.outcome == 'failure' || steps.funis.outcome == 'failure' || steps.leads.outcome == 'failure' || steps.lancamento.outcome == 'failure' || steps.google.outcome == 'failure' || steps.utrax.outcome == 'failure' || steps.trafego.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -90,6 +91,7 @@ jobs:
         run: |
           [ "$EVENTO" = push ] && DASHBOARD=performance/utrax   # push so acontece nos lacres do U-TRAX
           utrax=   # U-TRAX performance (performance/utrax): 1 = gera nesta rodada
+          trafego=   # U-TRAX trafego em funil (relatorios/utrax-trafego): junto do performance e tambem de dia
           case "$AGENDA" in
             "17 5 * * *") GRUPO=distribuicao ;;
             "17 6 * * *") GRUPO=vendas ;;
@@ -101,6 +103,8 @@ jobs:
           caminho="${DASHBOARD#/}"; caminho="${caminho%/}"
           if [ "$caminho" = performance/utrax ] || [ "$caminho" = relatorios/utrax-performance ]; then
             utrax=1
+          elif [ "$caminho" = relatorios/utrax-trafego ]; then
+            trafego=1
           elif [ -n "$DASHBOARD" ]; then
             case "$caminho" in */*) ;; *) caminho="clientes/$caminho" ;; esac
             if ! [[ "$caminho" =~ ^(clientes|vendas|black|funis|leads|lancamento|google)/[a-z0-9-]+$ ]] || [ ! -f "$caminho/config.json" ]; then
@@ -131,7 +135,10 @@ jobs:
             esac
           fi
           [ -n "${DIURNO:-}" ] && tipo[funis]="$DIURNO"   # funis que tambem atualizam de dia, por causa do periodo "Hoje"
+          if [ -n "$utrax" ] || [ -n "${DIURNO:-}" ]; then trafego=1; fi
           vazio=1
+          echo "trafego=$trafego" >> "$GITHUB_OUTPUT"; echo "trafego: ${trafego:-(nao roda)}"
+          [ -n "$trafego" ] && vazio=0
           echo "utrax=$utrax" >> "$GITHUB_OUTPUT"; echo "utrax: ${utrax:+performance/utrax}${utrax:-(nao roda)}"
           [ -n "$utrax" ] && vazio=0
           for t in "${!tipo[@]}"; do
@@ -334,6 +341,30 @@ jobs:
             echo "::warning::U-TRAX performance: versao publicada nao veio; ficou a copia estatica do repositorio"
           fi
           if [ "$FALHOU" = true ]; then echo "::warning::U-TRAX performance nao foi gerado; ficou no ar a ultima versao"; fi
+          true
+
+      # U-TRAX trafego em funil (relatorios/utrax-trafego): mesmos lacres e mesma senha do performance.
+      - name: Gerar U-TRAX trafego
+        id: trafego
+        if: steps.alvo.outputs.trafego != ''
+        continue-on-error: true
+        env:
+          META_ADS_TOKEN: ${{ secrets.META_ADS_TOKEN }}
+          SENHA_UTRAX_PERFORMANCE: ${{ secrets.SENHA_UTRAX_PERFORMANCE }}
+        run: |
+          python performance/utrax/trafego.py --saida site/relatorios/utrax-trafego
+          TZ=America/Sao_Paulo date +%F > site/relatorios/utrax-trafego/gerado.txt
+
+      - name: Manter no ar a ultima versao do U-TRAX trafego
+        if: steps.trafego.outcome != 'success'
+        run: |
+          d=site/relatorios/utrax-trafego; mkdir -p "$d"; url=https://carlos-primo.github.io/c2pro-dashboards/relatorios/utrax-trafego
+          if curl -sfL --retry 5 --retry-delay 3 --retry-all-errors "$url/?t=$(date +%s)" -o /tmp/trafego.html && grep -q "const P=" /tmp/trafego.html; then
+            mv /tmp/trafego.html "$d/index.html"
+            curl -sfL --retry 3 "$url/gerado.txt?t=$(date +%s)" -o "$d/gerado.txt" || rm -f "$d/gerado.txt"
+          else
+            rm -rf "$d"; echo "::warning::U-TRAX trafego: a versao publicada nao veio"
+          fi
           true
 
       - uses: actions/upload-pages-artifact@v4

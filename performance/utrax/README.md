@@ -24,11 +24,20 @@ nesta pasta está no `.gitignore` de propósito.
 | Arquivo | O que é |
 |---|---|
 | `gerar.py` | Gerador (Meta + lacres → página com senha) |
+| `trafego.py` | Gerador do tráfego em funil (ver abaixo) |
 | `selar.py` | Lacra e abre os arquivos de `selado/` |
 | `chave_publica.txt` | Chave que lacra (não abre nada). Gerada a partir da senha |
 | `selado/*.enc` | template.html, config.json, tarefas.json, jornada.json, dados_hubspot.json lacrados |
 | `dados_hubspot.modelo.json` | Estrutura do HubSpot com valores zerados (para a tarefa da nuvem) |
 | `logo.png`, `tokens.css` | Logo e tokens do C2Pro Design System |
+
+## Tráfego em funil (`/relatorios/utrax-trafego/`)
+
+Segunda página, com a mesma senha: funil das três campanhas de janeiro (Imersão, Planejamento, Método 3x3) e,
+numa aba separada e sem somar, a distribuição (topo e meio, nas duas contas). Meta por anúncio e dia, HubSpot do
+mesmo lacre. `trafego.py` confere o gasto dos anúncios com o das campanhas e para se não bater.
+Sai junto com o performance e também às 9h07, 12h07, 15h07, 18h07 e 21h07. Na hora: `dashboard` =
+`relatorios/utrax-trafego`. Template: `trafego.html` na pasta de trabalho, lacrado em `selado/trafego.html.enc`.
 
 ## Mudou tarefa, config, jornada ou template (no PC)
 
