@@ -39,6 +39,11 @@ mesmo lacre. `trafego.py` confere o gasto dos anúncios com o das campanhas e pa
 Sai junto com o performance e também às 9h07, 12h07, 15h07, 18h07 e 21h07. Na hora: `dashboard` =
 `relatorios/utrax-trafego`. Template: `trafego.html` na pasta de trabalho, lacrado em `selado/trafego.html.enc`.
 
+Ao abrir, a página busca na hora os últimos 3 dias da Meta, o status e o saldo por um fluxo do n8n
+(`[Claude] U-TRAX - Dados ao vivo do dashboard de tráfego`, memória de 8 minutos) e refaz funis e comentários.
+Endereço e chave ficam em `selado/trafego-vivo.json.enc`. Se a busca falhar, ficam os números da publicação.
+O HubSpot não é na hora: vem das leituras da nuvem (6h30, 9h25, 12h25, 16h25 e 20h30).
+
 ## Mudou tarefa, config, jornada ou template (no PC)
 
 Editar na pasta de trabalho e lacrar (lacrar não precisa de senha):

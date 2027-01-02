@@ -3,6 +3,7 @@
 Publicado em /relatorios/utrax-trafego/ (mesma senha do painel de performance). Aproveita o que já existe:
   - selado/config.json.enc          IDs das campanhas (contas[].campanhas e produtos_teste.itens)
   - selado/dados_hubspot.json.enc   leads e qualificados por dia de cada produto
+  - selado/trafego-vivo.json.enc     endereço e chave do fluxo do n8n que a página chama ao abrir (Meta na hora)
   - selado/trafego.html.enc         template (fonte: Claude Code/clientes/idk-brasil/dashboard-performance/trafego.html)
 Meta: por conta, 1 consulta de insights por anúncio e dia, 1 por campanha e dia (conferência), 1 de anúncios e o saldo.
 
@@ -129,6 +130,9 @@ def main():
              "meta_dia": teste.get("meta_qualificados_dia", 1), "campanhas": campanhas, "anuncios": anuncios,
              "linhas": linhas, "saldos": saldos, "imgs": imgs, "hub_em": hub.get("atualizado_em"),
              "hub": {it["id"]: (hub.get("produtos", {}).get(it["id"]) or {}).get("dias") or {} for it in teste["itens"]}}
+    # A chave só existe dentro da página criptografada. Sem ela, a página fica com os números desta publicação.
+    if (selar.SELADO / "trafego-vivo.json.enc").exists():
+        dados["vivo"] = json.loads(selar.abrir_arquivo("trafego-vivo.json", senha))
     html = (template.replace("/*__TOKENS__*/", (gerar.AQUI / "tokens.css").read_text(encoding="utf-8"))
             .replace("/*__LOGO__*/", base64.b64encode((gerar.AQUI / "logo.png").read_bytes()).decode())
             .replace("/*__DADOS__*/{}", json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")))
